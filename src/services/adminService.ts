@@ -22,6 +22,14 @@ export interface EmployerRequirementRecord {
   jobDescription: string;
 }
 
+export type EmployerBackendStatus =
+  | 'new'
+  | 'contacted'
+  | 'in_discussion'
+  | 'requirement_received'
+  | 'converted'
+  | 'closed';
+
 export interface EmployerEnquiryRecord {
   id: string;
   referenceId: string;
@@ -33,7 +41,7 @@ export interface EmployerEnquiryRecord {
   industry: string;
   hiringCategory: string;
   additionalInformation: string | null;
-  status: 'new' | 'reviewing' | 'contacted' | 'archived';
+  status: EmployerBackendStatus;
   createdAt: string;
   requirements: EmployerRequirementRecord[];
 }
@@ -62,6 +70,16 @@ export interface CandidateSubmissionRecord {
   createdAt: string;
 }
 
+export type ContactBackendStatus =
+  | 'new'
+  | 'reviewing'
+  | 'responded'
+  | 'archived'
+  | 'demo_scheduled'
+  | 'in_discussion'
+  | 'proposal_shared'
+  | 'closed';
+
 export interface ContactMessageRecord {
   id: string;
   referenceId: string;
@@ -69,11 +87,39 @@ export interface ContactMessageRecord {
   businessEmail: string;
   phoneNumber: string;
   companyName: string | null;
+  companySize: string | null;
+  recruiterCount: number | null;
   enquiryType: string;
   subject: string;
   message: string;
-  status: 'new' | 'reviewing' | 'responded' | 'archived';
+  status: ContactBackendStatus;
   createdAt: string;
+}
+
+export interface EmailNotificationRecord {
+  id: string;
+  eventType: string;
+  audience: 'sender' | 'internal';
+  templateKey: string;
+  referenceId: string;
+  secondaryReferenceId: string | null;
+  recipientMasked: string;
+  subjectRedacted: string;
+  providerName: string;
+  providerMessageId: string | null;
+  status: 'disabled' | 'pending' | 'sent' | 'failed' | 'skipped_duplicate';
+  attemptCount: number;
+  lastErrorCode: string | null;
+  lastErrorSummary: string | null;
+  nextRetryAt: string | null;
+  sentAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminNotificationsResponse {
+  emailEnabled: boolean;
+  providerName: string;
+  notifications: EmailNotificationRecord[];
 }
 
 export interface AdminJobVacancyRecord {
@@ -303,4 +349,20 @@ export async function updateAdminUser(
 export async function fetchAuditLogs(token: string): Promise<AuditLogRecord[]> {
   const res = await apiFetch<{ logs: AuditLogRecord[] }>('/api/admin/audit-logs', { token });
   return res.logs;
+}
+
+export async function fetchAdminNotifications(
+  token: string
+): Promise<AdminNotificationsResponse> {
+  return apiFetch<AdminNotificationsResponse>('/api/admin/notifications', { token });
+}
+
+export async function retryAdminNotification(
+  token: string,
+  id: string
+): Promise<{ id: string; ok: boolean; status: string; reason?: string }> {
+  return apiFetch(`/api/admin/notifications/${encodeURIComponent(id)}/retry`, {
+    method: 'POST',
+    token,
+  });
 }

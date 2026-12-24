@@ -205,6 +205,12 @@ export function ContactPage({
     }
 
     if (result.status === 'error') {
+      if (result.fields) {
+        setErrors((prev) => ({
+          ...prev,
+          ...(result.fields as ContactFormErrors),
+        }));
+      }
       setValidationState('error');
       setSubmitMessage(result.message);
       setTurnstileResetKey((k) => k + 1);

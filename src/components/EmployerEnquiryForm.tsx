@@ -191,6 +191,18 @@ export function EmployerEnquiryForm({
     }
 
     if (result.status === 'error') {
+      if (result.fields) {
+        const mapped: EmployerFormErrors = { ...errors };
+        for (const [key, msg] of Object.entries(result.fields)) {
+          if (key === 'contactPersonName') mapped.contactPersonName = msg;
+          else if (key === 'companyName') mapped.companyName = msg;
+          else if (key === 'businessEmail') mapped.businessEmail = msg;
+          else if (key === 'contactNumber') mapped.contactNumber = msg;
+          else if (key === 'companyWebsite') mapped.companyWebsite = msg;
+          else if (key === 'industry') mapped.industry = msg;
+        }
+        setErrors(mapped);
+      }
       setValidationState('error');
       setSubmitMessage(result.message);
       setTurnstileResetKey((k) => k + 1);

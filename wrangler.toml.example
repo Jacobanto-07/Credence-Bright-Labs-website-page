@@ -21,16 +21,20 @@ SESSION_TTL_HOURS = "12"
 # EMAIL_PROVIDER = "disabled" # "resend" | "postmark" | "brevo" | "custom_http"
 # EMAIL_FROM_ADDRESS = "no-reply@credencebrightlabs.in"
 # EMAIL_FROM_NAME = "Credence Bright Labs"
-# EMAIL_REPLY_TO = "contact@credencebrightlabs.in"
-# EMAIL_RECIPIENT_RECRUITMENT = "recruitment@credencebrightlabs.in"
-# EMAIL_RECIPIENT_CANDIDATES = "candidates@credencebrightlabs.in"
-# EMAIL_RECIPIENT_TA360 = "ta360@credencebrightlabs.in"
-# EMAIL_RECIPIENT_GENERAL = "contact@credencebrightlabs.in"
+# EMAIL_REPLY_TO = "info@credencebrightlabs.in"
+# EMAIL_RECIPIENT_RECRUITMENT = "info@credencebrightlabs.in"
+# EMAIL_RECIPIENT_CANDIDATES = "info@credencebrightlabs.in"
+# EMAIL_RECIPIENT_TA360 = "info@credencebrightlabs.in"
+# EMAIL_RECIPIENT_GENERAL = "info@credencebrightlabs.in"
 # EMAIL_WEBSITE_URL = "https://credencebrightlabs.in"
 # EMAIL_PUBLIC_CONTACT_EMAIL = "info@credencebrightlabs.in"
 # EMAIL_PUBLIC_CONTACT_PHONE = "9535394456"
 # EMAIL_PUBLIC_CONTACT_ADDRESS = "Vinayaka Nagar, Whitefield, Bangalore"
 # EMAIL_MAX_RETRIES = "3"
+
+# Scheduled background retries for failed email notifications + expired session cleanup
+[triggers]
+crons = ["*/15 * * * *"]
 
 # Cloudflare D1 database binding
 [[d1_databases]]

@@ -5,6 +5,7 @@ export type AdminSectionId =
   | 'ta360'
   | 'jobs'
   | 'general'
+  | 'notifications'
   | 'users'
   | 'audit';
 

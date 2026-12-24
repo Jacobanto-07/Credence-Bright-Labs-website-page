@@ -6,6 +6,8 @@ export interface ValidatedContactMessage {
   businessEmail: string;
   phoneNumber: string;
   companyName: string | null;
+  companySize: string | null;
+  recruiterCount: number | null;
   enquiryType: 'Employer' | 'Job Seeker' | 'TA360' | 'General';
   subject: string;
   message: string;
@@ -43,9 +45,27 @@ export interface ValidatedJobVacancyInput {
   datePosted: string | null;
 }
 
-export const EMPLOYER_STATUSES = new Set(['new', 'reviewing', 'contacted', 'archived']);
+export const EMPLOYER_STATUSES = new Set([
+  'new',
+  'contacted',
+  'in_discussion',
+  'requirement_received',
+  'converted',
+  'closed',
+]);
 export const CANDIDATE_STATUSES = new Set(['new', 'reviewing', 'shortlisted', 'archived']);
-export const CONTACT_STATUSES = new Set(['new', 'reviewing', 'responded', 'archived']);
+export const GENERAL_CONTACT_STATUSES = new Set(['new', 'reviewing', 'responded', 'archived']);
+export const TA360_STATUSES = new Set([
+  'new',
+  'demo_scheduled',
+  'in_discussion',
+  'proposal_shared',
+  'closed',
+]);
+export const CONTACT_STATUSES = new Set([
+  ...GENERAL_CONTACT_STATUSES,
+  ...TA360_STATUSES,
+]);
 export const JOB_STATUSES = new Set(['draft', 'published', 'closed']);
 export const ADMIN_ROLES = new Set<AdminRole>(['super_admin', 'recruiter', 'viewer']);
 
@@ -57,15 +77,33 @@ export function validateContactPayload(
   const businessEmail = cleanText(raw.businessEmail, 254).toLowerCase();
   const phoneNumber = cleanText(raw.phoneNumber, 40);
   const companyName = cleanText(raw.companyName, 200);
+  const companySize = cleanText(raw.companySize, 80);
   const enquiryType = cleanText(raw.enquiryType, 40);
   const subject = cleanText(raw.subject, 200);
   const message = cleanText(raw.message, 4000);
+
+  let recruiterCount: number | null = null;
+  if (
+    raw.recruiterCount !== undefined &&
+    raw.recruiterCount !== null &&
+    String(raw.recruiterCount).trim() !== ''
+  ) {
+    const parsed = Number(raw.recruiterCount);
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 100000) {
+      errors.recruiterCount = 'Recruiter team size must be a whole number (0–100000).';
+    } else {
+      recruiterCount = parsed;
+    }
+  }
 
   if (fullName.length < 2) errors.fullName = 'Full name is required.';
   if (!isValidEmail(businessEmail)) errors.businessEmail = 'Valid email address is required.';
   if (!isValidPhone(phoneNumber)) errors.phoneNumber = 'Valid phone number is required.';
   if (!['Employer', 'Job Seeker', 'TA360', 'General'].includes(enquiryType)) {
     errors.enquiryType = 'Select a valid enquiry type.';
+  }
+  if (enquiryType === 'TA360' && companyName.length < 2) {
+    errors.companyName = 'Organisation name is required for Credence TA360 enquiries.';
   }
   if (subject.length < 3) errors.subject = 'Subject is required (3+ characters).';
   if (message.length < 15) errors.message = 'Message must be at least 15 characters.';
@@ -77,6 +115,8 @@ export function validateContactPayload(
       businessEmail,
       phoneNumber,
       companyName: companyName || null,
+      companySize: companySize || null,
+      recruiterCount,
       enquiryType: enquiryType as ValidatedContactMessage['enquiryType'],
       subject,
       message,

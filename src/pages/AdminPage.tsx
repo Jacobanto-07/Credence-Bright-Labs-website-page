@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react
 import {
   AlertCircle,
   ArrowLeft,
+  Bell,
   Briefcase,
   Building2,
   Cpu,
@@ -21,6 +22,7 @@ import { AdminEmployersSection } from '../components/admin/AdminEmployersSection
 import { AdminGeneralSection } from '../components/admin/AdminGeneralSection';
 import { AdminJobsSection } from '../components/admin/AdminJobsSection';
 import { AdminLoginView } from '../components/admin/AdminLoginView';
+import { AdminNotificationsSection } from '../components/admin/AdminNotificationsSection';
 import { AdminOverviewSection } from '../components/admin/AdminOverviewSection';
 import { AdminTa360Section } from '../components/admin/AdminTa360Section';
 import { isApiConfigured } from '../config/runtime';
@@ -37,13 +39,17 @@ import {
   type AdminUser,
   type AuditLogRecord,
   type CandidateSubmissionRecord,
+  type ContactBackendStatus,
   type ContactMessageRecord,
   createAdminJob,
   createAdminUser,
   deleteAdminJob,
   downloadCandidateResume,
+  type EmailNotificationRecord,
+  type EmployerBackendStatus,
   type EmployerEnquiryRecord,
   fetchAdminJobs,
+  fetchAdminNotifications,
   fetchAdminUsers,
   fetchAuditLogs,
   fetchCandidates,
@@ -51,8 +57,10 @@ import {
   fetchEmployers,
   loginAdmin,
   logoutAdmin,
+  retryAdminNotification,
   updateAdminJob,
   updateAdminUser,
+  updateCandidateStatus,
   updateContactStatus,
   updateEmployerStatus,
 } from '../services/adminService';
@@ -64,29 +72,55 @@ import type {
   DashboardJobRow,
   DashboardTa360Row,
   EmployerWorkflowStatus,
+  Ta360FollowUpStatus,
 } from '../types/admin';
 
 interface AdminPageProps {
   onNavigateHome: () => void;
 }
 
-const BACKEND_STATUS_MAP: Record<string, EmployerWorkflowStatus> = {
+const BACKEND_EMP_STATUS_MAP: Record<string, EmployerWorkflowStatus> = {
   new: 'New',
   contacted: 'Contacted',
+  in_discussion: 'In Discussion',
+  requirement_received: 'Requirement Received',
+  converted: 'Converted',
+  closed: 'Closed',
   reviewing: 'In Discussion',
   archived: 'Closed',
 };
 
 const FRONTEND_TO_BACKEND_EMP_STATUS: Record<
   EmployerWorkflowStatus,
-  EmployerEnquiryRecord['status']
+  EmployerBackendStatus
 > = {
   New: 'new',
   Contacted: 'contacted',
-  'In Discussion': 'reviewing',
-  'Requirement Received': 'reviewing',
-  Converted: 'contacted',
-  Closed: 'archived',
+  'In Discussion': 'in_discussion',
+  'Requirement Received': 'requirement_received',
+  Converted: 'converted',
+  Closed: 'closed',
+};
+
+const BACKEND_TA360_STATUS_MAP: Record<string, Ta360FollowUpStatus> = {
+  new: 'New',
+  demo_scheduled: 'Demo Scheduled',
+  in_discussion: 'In Discussion',
+  proposal_shared: 'Proposal Shared',
+  closed: 'Closed',
+  responded: 'In Discussion',
+  archived: 'Closed',
+};
+
+const FRONTEND_TO_BACKEND_TA360_STATUS: Record<
+  Ta360FollowUpStatus,
+  ContactBackendStatus
+> = {
+  New: 'new',
+  'Demo Scheduled': 'demo_scheduled',
+  'In Discussion': 'in_discussion',
+  'Proposal Shared': 'proposal_shared',
+  Closed: 'closed',
 };
 
 function formatDateOnly(iso: string): string {
@@ -113,6 +147,12 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
   const [liveJobs, setLiveJobs] = useState<AdminJobVacancyRecord[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
+  const [notificationsState, setNotificationsState] = useState<{
+    emailEnabled: boolean;
+    providerName: string;
+    notifications: EmailNotificationRecord[];
+  }>({ emailEnabled: false, providerName: 'disabled', notifications: [] });
+  const [retryingNotificationId, setRetryingNotificationId] = useState<string | null>(null);
 
   const [userForm, setUserForm] = useState({
     fullName: '',
@@ -145,12 +185,14 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
         setLiveJobs(jobs);
 
         if (currentUser.role === 'super_admin') {
-          const [u, logs] = await Promise.all([
+          const [u, logs, notifs] = await Promise.all([
             fetchAdminUsers(authToken),
             fetchAuditLogs(authToken),
+            fetchAdminNotifications(authToken),
           ]);
           setUsers(u);
           setAuditLogs(logs);
+          setNotificationsState(notifs);
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to load dashboard data.');
@@ -206,6 +248,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
     setLiveJobs([]);
     setUsers([]);
     setAuditLogs([]);
+    setNotificationsState({ emailEnabled: false, providerName: 'disabled', notifications: [] });
   };
 
   // Map live records or strictly isolated fictional demo datasets
@@ -227,7 +270,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
         vacancies: totalVacancies,
         location: firstLocation,
         dateReceived: formatDateOnly(e.createdAt),
-        status: BACKEND_STATUS_MAP[e.status] ?? 'New',
+        status: BACKEND_EMP_STATUS_MAP[e.status] ?? 'New',
       };
     });
   }, [isDemoMode, liveEmployers]);
@@ -260,15 +303,10 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
         companyName: m.companyName ?? '—',
         contactPerson: m.fullName,
         businessEmail: m.businessEmail,
-        companySize: 'Pending field',
-        recruiterCount: 0,
+        companySize: m.companySize ?? '—',
+        recruiterCount: m.recruiterCount ?? 0,
         enquiryDate: formatDateOnly(m.createdAt),
-        followUpStatus:
-          m.status === 'responded'
-            ? 'In Discussion'
-            : m.status === 'archived'
-              ? 'Closed'
-              : 'New',
+        followUpStatus: BACKEND_TA360_STATUS_MAP[m.status] ?? 'New',
       }));
   }, [isDemoMode, liveContacts]);
 
@@ -285,7 +323,10 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
         subject: m.subject,
         message: m.message,
         dateReceived: formatDateOnly(m.createdAt),
-        status: m.status,
+        status:
+          (['new', 'reviewing', 'responded', 'archived'].includes(m.status)
+            ? m.status
+            : 'new') as DashboardGeneralRow['status'],
       }));
   }, [isDemoMode, liveContacts]);
 
@@ -367,6 +408,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
     { id: 'ta360', label: 'TA360 Enquiries', icon: Cpu, show: true },
     { id: 'jobs', label: 'Job Management', icon: Briefcase, show: true },
     { id: 'general', label: 'General Enquiries', icon: Mail, show: true },
+    { id: 'notifications', label: 'Email Notifications', icon: Bell, show: isSuperAdmin },
     { id: 'users', label: 'Staff & Roles', icon: Shield, show: isSuperAdmin },
     { id: 'audit', label: 'Audit Log', icon: Shield, show: isSuperAdmin },
   ];
@@ -586,6 +628,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
             <AdminCandidatesSection
               rows={candidateRows}
               canAccessResumes={canAccessResumes}
+              canWrite={canWrite}
               isDemoMode={isDemoMode}
               onDownloadResume={(cand) => {
                 if (!token || !canAccessResumes || isDemoMode) return;
@@ -593,12 +636,32 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                   setError(err instanceof Error ? err.message : 'Resume download failed.')
                 );
               }}
+              onStatusChange={(id, nextStatus) => {
+                if (!token || !user || !canWrite) return;
+                void updateCandidateStatus(token, id, nextStatus)
+                  .then(() => loadLiveData(token, user))
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : 'Candidate status update failed.')
+                  );
+              }}
             />
           ) : activeSection === 'ta360' ? (
             <AdminTa360Section
               rows={ta360Rows}
               canWrite={canWrite}
               isDemoMode={isDemoMode}
+              onStatusChange={(id, nextStatus) => {
+                if (!token || !user || !canWrite) return;
+                void updateContactStatus(
+                  token,
+                  id,
+                  FRONTEND_TO_BACKEND_TA360_STATUS[nextStatus]
+                )
+                  .then(() => loadLiveData(token, user))
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : 'TA360 status update failed.')
+                  );
+              }}
             />
           ) : activeSection === 'jobs' ? (
             <AdminJobsSection
@@ -636,6 +699,31 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                   .catch((err) =>
                     setError(err instanceof Error ? err.message : 'Status update failed.')
                   );
+              }}
+            />
+          ) : activeSection === 'notifications' && isSuperAdmin ? (
+            <AdminNotificationsSection
+              emailEnabled={notificationsState.emailEnabled}
+              providerName={notificationsState.providerName}
+              rows={notificationsState.notifications}
+              retryingId={retryingNotificationId}
+              onRetry={(notificationId) => {
+                if (!token || !user) return;
+                setRetryingNotificationId(notificationId);
+                setError('');
+                void retryAdminNotification(token, notificationId)
+                  .then(async (res) => {
+                    if (!res.ok && res.reason) {
+                      setError(res.reason);
+                    }
+                    await loadLiveData(token, user);
+                  })
+                  .catch((err) =>
+                    setError(
+                      err instanceof Error ? err.message : 'Unable to retry email notification.'
+                    )
+                  )
+                  .finally(() => setRetryingNotificationId(null));
               }}
             />
           ) : activeSection === 'users' && isSuperAdmin ? (

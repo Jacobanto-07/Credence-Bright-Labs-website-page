@@ -25,6 +25,8 @@ export interface ContactMessagePayload {
   businessEmail: string;
   phoneNumber: string;
   companyName: string;
+  companySize?: string;
+  recruiterCount?: number | null;
   enquiryType: 'Employer' | 'Job Seeker' | 'TA360' | 'General';
   subject: string;
   message: string;

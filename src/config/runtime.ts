@@ -10,14 +10,15 @@ const PLACEHOLDER_HOST_PATTERN =
   /(^|\.)example\.(com|org|net)$|(^|\.)invalid$|(^|\.)test$/i;
 
 function normalizeApiBaseUrl(raw: string | undefined): string {
-  const trimmed = (raw ?? '').trim().replace(/\/+$/, '');
+  const trimmed = (raw ?? '').trim();
   if (!trimmed || PLACEHOLDER_PATTERN.test(trimmed)) return '';
+  if (trimmed === '/') return '/';
 
+  const withoutTrailing = trimmed.replace(/\/+$/, '');
   try {
-    const parsed = new URL(trimmed);
+    const parsed = new URL(withoutTrailing);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
     if (!parsed.hostname || PLACEHOLDER_HOST_PATTERN.test(parsed.hostname)) return '';
-    // Keep only origin + optional base pathname without query/hash.
     const basePath = parsed.pathname.replace(/\/+$/, '');
     return `${parsed.origin}${basePath}`;
   } catch {
@@ -50,5 +51,5 @@ export function buildApiUrl(path: string): string {
     throw new Error('Cloudflare Worker API URL is not configured (VITE_API_BASE_URL).');
   }
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  return `${API_BASE_URL}${normalizedPath}`;
+  return API_BASE_URL === '/' ? normalizedPath : `${API_BASE_URL}${normalizedPath}`;
 }

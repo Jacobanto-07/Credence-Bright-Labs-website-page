@@ -1,6 +1,13 @@
-import type { AdminRole, AuthenticatedAdmin, WorkerEnv } from './types';
+import type {
+  AdminRole,
+  AuthenticatedAdmin,
+  WorkerEnv,
+  WorkerExecutionContext,
+  WorkerScheduledController,
+} from './types';
 import {
   buildCorsHeaders,
+  enforceRateLimit,
   errorResponse,
   generateReferenceId,
   jsonResponse,
@@ -30,8 +37,9 @@ import {
 } from './lib/validation';
 import {
   CANDIDATE_STATUSES,
-  CONTACT_STATUSES,
   EMPLOYER_STATUSES,
+  GENERAL_CONTACT_STATUSES,
+  TA360_STATUSES,
   validateAdminRole,
   validateCandidateFormData,
   validateContactPayload,
@@ -41,20 +49,54 @@ import {
 import {
   dispatchWorkflowNotifications,
   loadServerEmailConfig,
+  maskEmailForLog,
+  retryDueFailedNotifications,
+  retryNotificationById,
 } from './lib/email';
 
 const STAFF_WRITE_ROLES: readonly AdminRole[] = ['super_admin', 'recruiter'];
+const MAX_JSON_BODY_BYTES = 262_144; // 256 KB
+const MAX_MULTIPART_BODY_BYTES = 3_145_728; // 3 MB envelope (resume strictly <= 2 MB)
 
-async function readJsonBody(request: Request): Promise<Record<string, unknown> | null> {
+async function readJsonBody(
+  request: Request
+): Promise<{ data?: Record<string, unknown>; tooLarge?: boolean }> {
   try {
+    const contentLength = Number(request.headers.get('Content-Length') ?? '0');
+    if (Number.isFinite(contentLength) && contentLength > MAX_JSON_BODY_BYTES) {
+      return { tooLarge: true };
+    }
     const contentType = request.headers.get('Content-Type') ?? '';
-    if (!contentType.toLowerCase().includes('application/json')) return null;
-    const data = await request.json();
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-    return data as Record<string, unknown>;
+    if (!contentType.toLowerCase().includes('application/json')) return {};
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > MAX_JSON_BODY_BYTES) {
+      return { tooLarge: true };
+    }
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    return { data: data as Record<string, unknown> };
+  } catch {
+    return {};
+  }
+}
+
+function safeParseJsonObject(raw: unknown): Record<string, unknown> | null {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+function maskPhoneForViewer(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length <= 4) return '****';
+  return `******${digits.slice(-4)}`;
 }
 
 function getMaxResumeBytes(env: WorkerEnv): number {
@@ -65,8 +107,8 @@ function getMaxResumeBytes(env: WorkerEnv): number {
   return DEFAULT_MAX_RESUME_BYTES;
 }
 
-function getClientIp(request: Request): string | null {
-  return request.headers.get('CF-Connecting-IP');
+function getClientIp(request: Request): string {
+  return request.headers.get('CF-Connecting-IP') || 'unknown';
 }
 
 function mapPublicJobRow(row: Record<string, unknown>) {
@@ -116,7 +158,11 @@ async function requireAdmin(
 }
 
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: WorkerEnv,
+    ctx?: WorkerExecutionContext
+  ): Promise<Response> {
     const cors = buildCorsHeaders(request, env);
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -216,15 +262,41 @@ export default {
 
       // --- Public Employer Hiring Enquiry ---
       if (method === 'POST' && path === '/api/enquiries/employer') {
-        const body = await readJsonBody(request);
+        const ip = getClientIp(request);
+        const rl = await enforceRateLimit(env, {
+          key: `emp:${ip}`,
+          maxRequests: 20,
+          windowMs: 10 * 60_000,
+        });
+        if (!rl.allowed) {
+          return errorResponse(
+            'Too many requests. Please wait a few minutes and try again.',
+            429,
+            cors,
+            undefined,
+            { 'Retry-After': String(rl.retryAfterSeconds) }
+          );
+        }
+
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
 
         const turnstile = await verifyTurnstileToken(
           typeof body.turnstileToken === 'string' ? body.turnstileToken : null,
-          getClientIp(request),
+          ip === 'unknown' ? null : ip,
           env
         );
-        if (!turnstile.ok) return errorResponse(turnstile.error ?? 'Verification failed.', 403, cors);
+        if (!turnstile.ok) {
+          return errorResponse(
+            turnstile.error ?? 'Verification failed.',
+            turnstile.status ?? 403,
+            cors
+          );
+        }
 
         const { data, errors } = validateEmployerPayload(body);
         if (!data || errors) {
@@ -280,27 +352,31 @@ export default {
           metadata: { referenceId, positionCount: data.requirements.length },
         });
 
-        const notifications = await dispatchWorkflowNotifications(env, {
-          eventType: 'employer_enquiry',
-          referenceId,
-          contactPersonName: data.contactPersonName,
-          companyName: data.companyName,
-          businessEmail: data.businessEmail,
-          contactNumber: data.contactNumber,
-          companyWebsite: data.companyWebsite,
-          industry: data.industry,
-          hiringCategory: data.hiringCategory,
-          additionalInformation: data.additionalInformation,
-          requirements: data.requirements.map((r) => ({
-            jobTitle: r.jobTitle,
-            vacancies: r.vacancies,
-            experienceRequired: r.experienceRequired,
-            employmentType: r.employmentType,
-            jobLocation: r.jobLocation,
-            hiringTimeline: r.hiringTimeline,
-          })),
-          submittedAtIso: new Date().toISOString(),
-        });
+        const notifications = await dispatchWorkflowNotifications(
+          env,
+          {
+            eventType: 'employer_enquiry',
+            referenceId,
+            contactPersonName: data.contactPersonName,
+            companyName: data.companyName,
+            businessEmail: data.businessEmail,
+            contactNumber: data.contactNumber,
+            companyWebsite: data.companyWebsite,
+            industry: data.industry,
+            hiringCategory: data.hiringCategory,
+            additionalInformation: data.additionalInformation,
+            requirements: data.requirements.map((r) => ({
+              jobTitle: r.jobTitle,
+              vacancies: r.vacancies,
+              experienceRequired: r.experienceRequired,
+              employmentType: r.employmentType,
+              jobLocation: r.jobLocation,
+              hiringTimeline: r.hiringTimeline,
+            })),
+            submittedAtIso: new Date().toISOString(),
+          },
+          { backgroundCtx: ctx }
+        );
 
         return jsonResponse(
           {
@@ -321,15 +397,41 @@ export default {
 
       // --- Public General / TA360 Contact Message ---
       if (method === 'POST' && path === '/api/enquiries/contact') {
-        const body = await readJsonBody(request);
+        const ip = getClientIp(request);
+        const rl = await enforceRateLimit(env, {
+          key: `msg:${ip}`,
+          maxRequests: 20,
+          windowMs: 10 * 60_000,
+        });
+        if (!rl.allowed) {
+          return errorResponse(
+            'Too many requests. Please wait a few minutes and try again.',
+            429,
+            cors,
+            undefined,
+            { 'Retry-After': String(rl.retryAfterSeconds) }
+          );
+        }
+
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
 
         const turnstile = await verifyTurnstileToken(
           typeof body.turnstileToken === 'string' ? body.turnstileToken : null,
-          getClientIp(request),
+          ip === 'unknown' ? null : ip,
           env
         );
-        if (!turnstile.ok) return errorResponse(turnstile.error ?? 'Verification failed.', 403, cors);
+        if (!turnstile.ok) {
+          return errorResponse(
+            turnstile.error ?? 'Verification failed.',
+            turnstile.status ?? 403,
+            cors
+          );
+        }
 
         const { data, errors } = validateContactPayload(body);
         if (!data || errors) {
@@ -343,8 +445,8 @@ export default {
         await env.DB.prepare(
           `INSERT INTO contact_messages (
              id, reference_id, full_name, business_email, phone_number,
-             company_name, enquiry_type, subject, message
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+             company_name, company_size, recruiter_count, enquiry_type, subject, message
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
           .bind(
             messageId,
@@ -353,6 +455,8 @@ export default {
             data.businessEmail,
             data.phoneNumber,
             data.companyName,
+            data.companySize,
+            data.recruiterCount,
             data.enquiryType,
             data.subject,
             data.message
@@ -368,28 +472,38 @@ export default {
 
         const submittedAtIso = new Date().toISOString();
         const notifications = isTa360Enquiry
-          ? await dispatchWorkflowNotifications(env, {
-              eventType: 'ta360_enquiry',
-              referenceId,
-              contactPersonName: data.fullName,
-              companyName: data.companyName ?? 'Not provided',
-              businessEmail: data.businessEmail,
-              phoneNumber: data.phoneNumber,
-              message: data.message,
-              submittedAtIso,
-            })
-          : await dispatchWorkflowNotifications(env, {
-              eventType: 'general_enquiry',
-              referenceId,
-              fullName: data.fullName,
-              businessEmail: data.businessEmail,
-              phoneNumber: data.phoneNumber,
-              companyName: data.companyName,
-              enquiryCategory: data.enquiryType,
-              subject: data.subject,
-              message: data.message,
-              submittedAtIso,
-            });
+          ? await dispatchWorkflowNotifications(
+              env,
+              {
+                eventType: 'ta360_enquiry',
+                referenceId,
+                contactPersonName: data.fullName,
+                companyName: data.companyName ?? 'Not provided',
+                businessEmail: data.businessEmail,
+                phoneNumber: data.phoneNumber,
+                companySize: data.companySize,
+                recruiterCount: data.recruiterCount,
+                message: data.message,
+                submittedAtIso,
+              },
+              { backgroundCtx: ctx }
+            )
+          : await dispatchWorkflowNotifications(
+              env,
+              {
+                eventType: 'general_enquiry',
+                referenceId,
+                fullName: data.fullName,
+                businessEmail: data.businessEmail,
+                phoneNumber: data.phoneNumber,
+                companyName: data.companyName,
+                enquiryCategory: data.enquiryType,
+                subject: data.subject,
+                message: data.message,
+                submittedAtIso,
+              },
+              { backgroundCtx: ctx }
+            );
 
         return jsonResponse(
           {
@@ -410,6 +524,27 @@ export default {
 
       // --- Public Candidate Submission + Private R2 Resume Upload ---
       if (method === 'POST' && path === '/api/candidates/submit') {
+        const ip = getClientIp(request);
+        const rl = await enforceRateLimit(env, {
+          key: `cnd:${ip}`,
+          maxRequests: 15,
+          windowMs: 10 * 60_000,
+        });
+        if (!rl.allowed) {
+          return errorResponse(
+            'Too many requests. Please wait a few minutes and try again.',
+            429,
+            cors,
+            undefined,
+            { 'Retry-After': String(rl.retryAfterSeconds) }
+          );
+        }
+
+        const contentLength = Number(request.headers.get('Content-Length') ?? '0');
+        if (Number.isFinite(contentLength) && contentLength > MAX_MULTIPART_BODY_BYTES) {
+          return errorResponse('Resume file size must not exceed 2 MB.', 413, cors);
+        }
+
         const contentType = request.headers.get('Content-Type') ?? '';
         if (!contentType.toLowerCase().includes('multipart/form-data')) {
           return errorResponse('Expected multipart/form-data submission.', 400, cors);
@@ -419,10 +554,16 @@ export default {
         const tokenValue = formData.get('turnstileToken');
         const turnstile = await verifyTurnstileToken(
           typeof tokenValue === 'string' ? tokenValue : null,
-          getClientIp(request),
+          ip === 'unknown' ? null : ip,
           env
         );
-        if (!turnstile.ok) return errorResponse(turnstile.error ?? 'Verification failed.', 403, cors);
+        if (!turnstile.ok) {
+          return errorResponse(
+            turnstile.error ?? 'Verification failed.',
+            turnstile.status ?? 403,
+            cors
+          );
+        }
 
         const { data, errors } = validateCandidateFormData(formData);
         if (!data || errors) {
@@ -552,36 +693,44 @@ export default {
         const submittedAtIso = new Date().toISOString();
         const notifications =
           isJobApplication && validatedVacancyId && validatedVacancyTitle
-            ? await dispatchWorkflowNotifications(env, {
-                eventType: 'job_application',
-                applicationReferenceId: referenceId,
-                jobReferenceId: validatedVacancyId,
-                jobTitle: validatedVacancyTitle,
-                fullName: data.fullName,
-                email: data.email,
-                currentLocation: data.currentLocation,
-                totalExperience: data.totalExperience,
-                noticePeriod: data.noticePeriod,
-                resumeReceived: true,
-                submittedAtIso,
-              })
-            : await dispatchWorkflowNotifications(env, {
-                eventType: 'candidate_registration',
-                referenceId,
-                fullName: data.fullName,
-                email: data.email,
-                mobileNumber: data.mobileNumber,
-                currentLocation: data.currentLocation,
-                preferredJobLocation: data.preferredJobLocation,
-                currentIndustry: data.currentIndustry,
-                preferredIndustry: data.preferredIndustry,
-                functionalArea: data.functionalArea,
-                currentDesignation: data.currentDesignation,
-                totalExperience: data.totalExperience,
-                noticePeriod: data.noticePeriod,
-                resumeReceived: true,
-                submittedAtIso,
-              });
+            ? await dispatchWorkflowNotifications(
+                env,
+                {
+                  eventType: 'job_application',
+                  applicationReferenceId: referenceId,
+                  jobReferenceId: validatedVacancyId,
+                  jobTitle: validatedVacancyTitle,
+                  fullName: data.fullName,
+                  email: data.email,
+                  currentLocation: data.currentLocation,
+                  totalExperience: data.totalExperience,
+                  noticePeriod: data.noticePeriod,
+                  resumeReceived: true,
+                  submittedAtIso,
+                },
+                { backgroundCtx: ctx }
+              )
+            : await dispatchWorkflowNotifications(
+                env,
+                {
+                  eventType: 'candidate_registration',
+                  referenceId,
+                  fullName: data.fullName,
+                  email: data.email,
+                  mobileNumber: data.mobileNumber,
+                  currentLocation: data.currentLocation,
+                  preferredJobLocation: data.preferredJobLocation,
+                  currentIndustry: data.currentIndustry,
+                  preferredIndustry: data.preferredIndustry,
+                  functionalArea: data.functionalArea,
+                  currentDesignation: data.currentDesignation,
+                  totalExperience: data.totalExperience,
+                  noticePeriod: data.noticePeriod,
+                  resumeReceived: true,
+                  submittedAtIso,
+                },
+                { backgroundCtx: ctx }
+              );
 
         return jsonResponse(
           {
@@ -605,6 +754,23 @@ export default {
         if (!env.ADMIN_BOOTSTRAP_SECRET) {
           return errorResponse('Bootstrap endpoint is disabled.', 403, cors);
         }
+
+        const ip = getClientIp(request);
+        const rl = await enforceRateLimit(env, {
+          key: `boot:${ip}`,
+          maxRequests: 5,
+          windowMs: 60 * 60_000,
+        });
+        if (!rl.allowed) {
+          return errorResponse(
+            'Too many bootstrap attempts. Please try again later.',
+            429,
+            cors,
+            undefined,
+            { 'Retry-After': String(rl.retryAfterSeconds) }
+          );
+        }
+
         const providedSecret = request.headers.get('X-Bootstrap-Secret') ?? '';
         if (!providedSecret || !timingSafeStringEqual(providedSecret, env.ADMIN_BOOTSTRAP_SECRET)) {
           return errorResponse('Invalid bootstrap secret.', 403, cors);
@@ -621,7 +787,11 @@ export default {
           );
         }
 
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
         const email = cleanText(body.email, 254).toLowerCase();
         const fullName = cleanText(body.fullName, 160);
@@ -658,10 +828,31 @@ export default {
 
       // --- Staff Authentication ---
       if (method === 'POST' && path === '/api/auth/login') {
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
         const email = cleanText(body.email, 254).toLowerCase();
         const password = typeof body.password === 'string' ? body.password : '';
+
+        const ip = getClientIp(request);
+        const rl = await enforceRateLimit(env, {
+          key: `login:${ip}:${email || 'empty'}`,
+          maxRequests: 10,
+          windowMs: 15 * 60_000,
+        });
+        if (!rl.allowed) {
+          return errorResponse(
+            'Too many sign-in attempts. Please wait 15 minutes before trying again.',
+            429,
+            cors,
+            undefined,
+            { 'Retry-After': String(rl.retryAfterSeconds) }
+          );
+        }
+
         if (!isValidEmail(email) || !password) {
           return errorResponse('Invalid email or password.', 401, cors);
         }
@@ -758,28 +949,37 @@ export default {
            LIMIT 200`
         ).all<Record<string, unknown>>();
 
-        const reqs = await env.DB.prepare(
-          `SELECT id, enquiry_id, job_title, vacancies, experience_required,
-                  employment_type, job_location, hiring_timeline, job_description
-           FROM employer_requirements
-           ORDER BY created_at ASC`
-        ).all<Record<string, unknown>>();
-
+        const enquiryIds = enquiries.results.map((e) => String(e.id));
         const reqsByEnquiry = new Map<string, Record<string, unknown>[]>();
-        for (const r of reqs.results) {
-          const key = String(r.enquiry_id);
-          const list = reqsByEnquiry.get(key) ?? [];
-          list.push({
-            id: String(r.id),
-            jobTitle: String(r.job_title),
-            vacancies: Number(r.vacancies),
-            experienceRequired: String(r.experience_required),
-            employmentType: String(r.employment_type),
-            jobLocation: String(r.job_location),
-            hiringTimeline: String(r.hiring_timeline),
-            jobDescription: String(r.job_description),
-          });
-          reqsByEnquiry.set(key, list);
+
+        for (let i = 0; i < enquiryIds.length; i += 50) {
+          const chunk = enquiryIds.slice(i, i + 50);
+          const placeholders = chunk.map(() => '?').join(', ');
+          const reqs = await env.DB.prepare(
+            `SELECT id, enquiry_id, job_title, vacancies, experience_required,
+                    employment_type, job_location, hiring_timeline, job_description
+             FROM employer_requirements
+             WHERE enquiry_id IN (${placeholders})
+             ORDER BY created_at ASC`
+          )
+            .bind(...chunk)
+            .all<Record<string, unknown>>();
+
+          for (const r of reqs.results) {
+            const key = String(r.enquiry_id);
+            const list = reqsByEnquiry.get(key) ?? [];
+            list.push({
+              id: String(r.id),
+              jobTitle: String(r.job_title),
+              vacancies: Number(r.vacancies),
+              experienceRequired: String(r.experience_required),
+              employmentType: String(r.employment_type),
+              jobLocation: String(r.job_location),
+              hiringTimeline: String(r.hiring_timeline),
+              jobDescription: String(r.job_description),
+            });
+            reqsByEnquiry.set(key, list);
+          }
         }
 
         return jsonResponse(
@@ -812,7 +1012,8 @@ export default {
         const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        const body = parsedBody.data;
         const status = cleanText(body?.status, 30);
         if (!EMPLOYER_STATUSES.has(status)) {
           return errorResponse('Invalid status value.', 400, cors);
@@ -856,6 +1057,7 @@ export default {
            LIMIT 200`
         ).all<Record<string, unknown>>();
 
+        const isViewer = auth.admin.role === 'viewer';
         return jsonResponse(
           {
             candidates: rows.results.map((c) => ({
@@ -863,8 +1065,10 @@ export default {
               referenceId: String(c.reference_id),
               jobVacancyId: c.job_vacancy_id ? String(c.job_vacancy_id) : null,
               fullName: String(c.full_name),
-              email: String(c.email),
-              mobileNumber: String(c.mobile_number),
+              email: isViewer ? maskEmailForLog(String(c.email)) : String(c.email),
+              mobileNumber: isViewer
+                ? maskPhoneForViewer(String(c.mobile_number))
+                : String(c.mobile_number),
               currentLocation: String(c.current_location),
               preferredJobLocation: String(c.preferred_job_location),
               currentIndustry: String(c.current_industry),
@@ -872,10 +1076,12 @@ export default {
               functionalArea: String(c.functional_area),
               currentDesignation: String(c.current_designation),
               totalExperience: String(c.total_experience),
-              currentCtc: c.current_ctc ? String(c.current_ctc) : null,
-              expectedCtc: c.expected_ctc ? String(c.expected_ctc) : null,
+              currentCtc: isViewer ? null : c.current_ctc ? String(c.current_ctc) : null,
+              expectedCtc: isViewer ? null : c.expected_ctc ? String(c.expected_ctc) : null,
               noticePeriod: String(c.notice_period),
-              resumeOriginalName: String(c.resume_original_name),
+              resumeOriginalName: isViewer
+                ? 'restricted'
+                : String(c.resume_original_name),
               resumeMimeType: String(c.resume_mime_type),
               resumeSizeBytes: Number(c.resume_size_bytes),
               status: String(c.status),
@@ -892,7 +1098,8 @@ export default {
         const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        const body = parsedBody.data;
         const status = cleanText(body?.status, 30);
         if (!CANDIDATE_STATUSES.has(status)) {
           return errorResponse('Invalid status value.', 400, cors);
@@ -922,7 +1129,7 @@ export default {
 
       const candidateResumeMatch = /^\/api\/admin\/candidates\/([a-zA-Z0-9_-]+)\/resume$/.exec(path);
       if (method === 'GET' && candidateResumeMatch) {
-        const auth = await requireAdmin(request, env, cors);
+        const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
         const candidate = await env.DB.prepare(
@@ -952,7 +1159,7 @@ export default {
           resourceId: candidate.id,
         });
 
-        return new Response(object.body, {
+        return new Response(object.body as unknown as BodyInit, {
           status: 200,
           headers: {
             ...cors,
@@ -971,7 +1178,8 @@ export default {
 
         const rows = await env.DB.prepare(
           `SELECT id, reference_id, full_name, business_email, phone_number,
-                  company_name, enquiry_type, subject, message, status, created_at
+                  company_name, company_size, recruiter_count, enquiry_type,
+                  subject, message, status, created_at
            FROM contact_messages
            ORDER BY created_at DESC
            LIMIT 200`
@@ -986,6 +1194,11 @@ export default {
               businessEmail: String(m.business_email),
               phoneNumber: String(m.phone_number),
               companyName: m.company_name ? String(m.company_name) : null,
+              companySize: m.company_size ? String(m.company_size) : null,
+              recruiterCount:
+                m.recruiter_count !== null && m.recruiter_count !== undefined
+                  ? Number(m.recruiter_count)
+                  : null,
               enquiryType: String(m.enquiry_type),
               subject: String(m.subject),
               message: String(m.message),
@@ -1003,21 +1216,40 @@ export default {
         const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        const body = parsedBody.data;
         const status = cleanText(body?.status, 30);
-        if (!CONTACT_STATUSES.has(status)) {
-          return errorResponse('Invalid status value.', 400, cors);
+
+        const existing = await env.DB.prepare(
+          `SELECT id, enquiry_type FROM contact_messages WHERE id = ?`
+        )
+          .bind(contactStatusMatch[1])
+          .first<{ id: string; enquiry_type: string }>();
+        if (!existing) return errorResponse('Message not found.', 404, cors);
+
+        const allowedSet =
+          existing.enquiry_type === 'TA360' ? TA360_STATUSES : GENERAL_CONTACT_STATUSES;
+        if (!allowedSet.has(status)) {
+          return errorResponse('Invalid status value for this enquiry type.', 400, cors);
         }
 
-        const res = await env.DB.prepare(
+        await env.DB.prepare(
           `UPDATE contact_messages
            SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
            WHERE id = ?`
         )
-          .bind(status, contactStatusMatch[1])
+          .bind(status, existing.id)
           .run();
 
-        if (!res.meta.changes) return errorResponse('Message not found.', 404, cors);
+        await writeAuditLog(env, {
+          actorUserId: auth.admin.id,
+          actorEmail: auth.admin.email,
+          action: 'contact_message.status_updated',
+          resourceType: 'contact_message',
+          resourceId: existing.id,
+          metadata: { status, enquiryType: existing.enquiry_type },
+        });
+
         return jsonResponse({ ok: true, status }, 200, cors);
       }
 
@@ -1042,7 +1274,11 @@ export default {
         const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
         const { data, errors } = validateJobVacancyPayload(body);
         if (!data || errors) {
@@ -1092,7 +1328,11 @@ export default {
         const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
 
         const existing = await env.DB.prepare(
@@ -1215,7 +1455,11 @@ export default {
         const auth = await requireAdmin(request, env, cors, ['super_admin']);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
         const email = cleanText(body.email, 254).toLowerCase();
         const fullName = cleanText(body.fullName, 160);
@@ -1260,7 +1504,11 @@ export default {
         if (auth.response || !auth.admin) return auth.response!;
 
         const targetId = adminUserMatch[1];
-        const body = await readJsonBody(request);
+        const parsedBody = await readJsonBody(request);
+        if (parsedBody.tooLarge) {
+          return errorResponse('Request payload is too large.', 413, cors);
+        }
+        const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
 
         const existing = await env.DB.prepare(
@@ -1326,7 +1574,7 @@ export default {
               action: String(l.action),
               resourceType: String(l.resource_type),
               resourceId: l.resource_id ? String(l.resource_id) : null,
-              metadata: l.metadata_json ? JSON.parse(String(l.metadata_json)) : null,
+              metadata: safeParseJsonObject(l.metadata_json),
               createdAt: String(l.created_at),
             })),
           },
@@ -1335,7 +1583,7 @@ export default {
         );
       }
 
-      // --- Admin: Email Notification Status Logs (super_admin only, privacy-minimized) ---
+      // --- Admin: Email Notification Status Logs & Manual Retry (super_admin only) ---
       if (method === 'GET' && path === '/api/admin/notifications') {
         const auth = await requireAdmin(request, env, cors, ['super_admin']);
         if (auth.response || !auth.admin) return auth.response!;
@@ -1382,10 +1630,56 @@ export default {
         );
       }
 
+      const notificationRetryMatch = /^\/api\/admin\/notifications\/([a-zA-Z0-9_-]+)\/retry$/.exec(path);
+      if (method === 'POST' && notificationRetryMatch) {
+        const auth = await requireAdmin(request, env, cors, ['super_admin']);
+        if (auth.response || !auth.admin) return auth.response!;
+
+        const result = await retryNotificationById(env, notificationRetryMatch[1]);
+        await writeAuditLog(env, {
+          actorUserId: auth.admin.id,
+          actorEmail: auth.admin.email,
+          action: 'email_notification.retried',
+          resourceType: 'email_notification',
+          resourceId: notificationRetryMatch[1],
+          metadata: { ok: result.ok, status: result.status },
+        });
+
+        if (result.reason === 'Notification log entry not found.') {
+          return errorResponse(result.reason, 404, cors);
+        }
+
+        return jsonResponse(result, 200, cors);
+      }
+
       return errorResponse('Not found.', 404, cors);
     } catch (err) {
       console.error('Worker API error:', err instanceof Error ? err.message : 'Unknown error');
       return errorResponse('An internal server error occurred.', 500, cors);
     }
+  },
+
+  async scheduled(
+    _controller: WorkerScheduledController,
+    env: WorkerEnv,
+    ctx: WorkerExecutionContext
+  ): Promise<void> {
+    const cleanupAndRetry = async () => {
+      await retryDueFailedNotifications(env, 25).catch(() => {});
+      await env.DB.prepare(
+        `DELETE FROM admin_sessions
+         WHERE expires_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            OR revoked_at IS NOT NULL`
+      )
+        .run()
+        .catch(() => {});
+      const cutoffMs = Date.now() - 2 * 60 * 60_000;
+      await env.DB.prepare(`DELETE FROM rate_limits WHERE window_start_ms < ?`)
+        .bind(cutoffMs)
+        .run()
+        .catch(() => {});
+    };
+
+    ctx.waitUntil(cleanupAndRetry());
   },
 };

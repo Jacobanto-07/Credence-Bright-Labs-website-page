@@ -1,0 +1,9 @@
+# Copy to `.dev.vars` (gitignored) for local `wrangler dev` testing.
+# Never commit `.dev.vars` or reuse local values in production.
+
+ENVIRONMENT="development"
+ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000"
+TURNSTILE_ENABLED="false"
+ADMIN_BOOTSTRAP_SECRET="local-dev-bootstrap-secret-change-me"
+EMAIL_ENABLED="false"
+EMAIL_PROVIDER="disabled"

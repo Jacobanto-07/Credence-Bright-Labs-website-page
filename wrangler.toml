@@ -1,0 +1,61 @@
+# Cloudflare Worker configuration for the Credence Bright Labs corporate website API.
+# Note: This Worker serves ONLY the Credence Bright Labs corporate website (`credencebrightlabs.in`).
+# The separate Credence TA360 SaaS application (`ta360.credencebrightlabs.in`) is unaffected.
+#
+# Before deploying to production:
+# 1. Replace `database_id` below with your provisioned Cloudflare D1 database UUID.
+# 2. Set `ALLOWED_ORIGINS` to your exact Cloudflare Pages / custom domain origin(s).
+# 3. Set secrets via CLI (`wrangler secret put ...`), NEVER in this file.
+#
+# For local development with `wrangler dev`, create `.dev.vars` from `.dev.vars.example`.
+
+name = "credence-bright-labs-api"
+main = "worker/index.ts"
+compatibility_date = "2026-01-15"
+
+# Non-secret environment variables
+[vars]
+ENVIRONMENT = "production"
+# Comma-separated list of exact allowed browser origins (never "*" for auth routes)
+ALLOWED_ORIGINS = "https://credencebrightlabs.in"
+MAX_RESUME_BYTES = "2097152"
+# Set to "true" in production once TURNSTILE_SECRET_KEY is configured via `wrangler secret put`
+TURNSTILE_ENABLED = "true"
+SESSION_TTL_HOURS = "12"
+
+# Transactional email notification defaults (delivery remains inactive until explicitly enabled + secret set)
+EMAIL_ENABLED = "false"
+EMAIL_PROVIDER = "disabled"
+EMAIL_FROM_ADDRESS = "no-reply@credencebrightlabs.in"
+EMAIL_FROM_NAME = "Credence Bright Labs"
+EMAIL_REPLY_TO = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_RECRUITMENT = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_CANDIDATES = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_TA360 = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_GENERAL = "info@credencebrightlabs.in"
+EMAIL_WEBSITE_URL = "https://credencebrightlabs.in"
+EMAIL_PUBLIC_CONTACT_EMAIL = "info@credencebrightlabs.in"
+EMAIL_PUBLIC_CONTACT_PHONE = "9535394456"
+EMAIL_PUBLIC_CONTACT_ADDRESS = "Vinayaka Nagar, Whitefield, Bangalore"
+EMAIL_MAX_RETRIES = "3"
+
+# Scheduled background retries for failed email notifications + expired session cleanup
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Cloudflare D1 database binding (placeholder UUID enables local `wrangler dev` testing)
+[[d1_databases]]
+binding = "DB"
+database_name = "credence-bright-labs-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Cloudflare R2 bucket binding (MUST remain private — do NOT enable public access / r2.dev)
+[[r2_buckets]]
+binding = "RESUMES_BUCKET"
+bucket_name = "credence-bright-labs-resumes-private"
+
+# Required Secrets — configure via CLI, NEVER in this file:
+#   wrangler secret put TURNSTILE_SECRET_KEY
+#   wrangler secret put ADMIN_BOOTSTRAP_SECRET
+#   wrangler secret put EMAIL_PROVIDER_API_KEY   # only when enabling transactional email

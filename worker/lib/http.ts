@@ -37,13 +37,15 @@ export function buildCorsHeaders(
 export function jsonResponse(
   data: unknown,
   status: number,
-  corsHeaders: Record<string, string>
+  corsHeaders: Record<string, string>,
+  extraHeaders?: Record<string, string>
 ): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       ...corsHeaders,
+      ...(extraHeaders ?? {}),
     },
   });
 }
@@ -52,7 +54,8 @@ export function errorResponse(
   message: string,
   status: number,
   corsHeaders: Record<string, string>,
-  details?: Record<string, unknown>
+  details?: Record<string, unknown>,
+  extraHeaders?: Record<string, string>
 ): Response {
   return jsonResponse(
     {
@@ -60,7 +63,8 @@ export function errorResponse(
       ...(details ? { details } : {}),
     },
     status,
-    corsHeaders
+    corsHeaders,
+    extraHeaders
   );
 }
 
@@ -108,5 +112,50 @@ export async function writeAuditLog(
       .run();
   } catch {
     // Audit write failures should not crash read paths; surface in Worker logs only.
+  }
+}
+
+export async function enforceRateLimit(
+  env: WorkerEnv,
+  options: {
+    key: string;
+    maxRequests: number;
+    windowMs: number;
+  }
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const now = Date.now();
+  try {
+    const existing = await env.DB.prepare(
+      `SELECT window_start_ms, request_count FROM rate_limits WHERE rate_key = ?`
+    )
+      .bind(options.key)
+      .first<{ window_start_ms: number; request_count: number }>();
+
+    if (!existing || now - Number(existing.window_start_ms) >= options.windowMs) {
+      await env.DB.prepare(
+        `INSERT INTO rate_limits (rate_key, window_start_ms, request_count)
+         VALUES (?, ?, 1)
+         ON CONFLICT(rate_key) DO UPDATE SET window_start_ms = excluded.window_start_ms, request_count = 1`
+      )
+        .bind(options.key, now)
+        .run();
+      return { allowed: true, retryAfterSeconds: 0 };
+    }
+
+    const nextCount = Number(existing.request_count) + 1;
+    if (nextCount > options.maxRequests) {
+      const remainingMs = Math.max(1000, options.windowMs - (now - Number(existing.window_start_ms)));
+      return { allowed: false, retryAfterSeconds: Math.ceil(remainingMs / 1000) };
+    }
+
+    await env.DB.prepare(
+      `UPDATE rate_limits SET request_count = request_count + 1 WHERE rate_key = ?`
+    )
+      .bind(options.key)
+      .run();
+    return { allowed: true, retryAfterSeconds: 0 };
+  } catch {
+    // Never crash core functionality if rate_limits table has not been created yet.
+    return { allowed: true, retryAfterSeconds: 0 };
   }
 }

@@ -1,55 +1,14 @@
+import type {
+  D1Database,
+  ExecutionContext,
+  R2Bucket,
+  ScheduledController,
+} from '@cloudflare/workers-types';
+
 export type AdminRole = 'super_admin' | 'recruiter' | 'viewer';
 
-export interface D1ResultMeta {
-  changes?: number;
-  last_row_id?: number;
-}
-
-export interface D1QueryResult<T = Record<string, unknown>> {
-  results: T[];
-  success: boolean;
-  meta: D1ResultMeta;
-}
-
-export interface D1PreparedStatement {
-  bind(...values: unknown[]): D1PreparedStatement;
-  first<T = Record<string, unknown>>(column?: string): Promise<T | null>;
-  all<T = Record<string, unknown>>(): Promise<D1QueryResult<T>>;
-  run(): Promise<D1QueryResult>;
-}
-
-export interface D1Database {
-  prepare(query: string): D1PreparedStatement;
-  batch(statements: D1PreparedStatement[]): Promise<D1QueryResult[]>;
-}
-
-export interface R2ObjectBody {
-  key: string;
-  size: number;
-  httpMetadata?: {
-    contentType?: string;
-    contentDisposition?: string;
-  };
-  body: ReadableStream<Uint8Array>;
-}
-
-export interface R2PutOptions {
-  httpMetadata?: {
-    contentType?: string;
-    contentDisposition?: string;
-  };
-  customMetadata?: Record<string, string>;
-}
-
-export interface R2Bucket {
-  put(
-    key: string,
-    value: ArrayBuffer | Uint8Array | ReadableStream<Uint8Array>,
-    options?: R2PutOptions
-  ): Promise<unknown>;
-  get(key: string): Promise<R2ObjectBody | null>;
-  delete(key: string): Promise<void>;
-}
+export type WorkerExecutionContext = Pick<ExecutionContext, 'waitUntil'>;
+export type WorkerScheduledController = Pick<ScheduledController, 'cron' | 'scheduledTime'>;
 
 export interface WorkerEnv {
   DB: D1Database;

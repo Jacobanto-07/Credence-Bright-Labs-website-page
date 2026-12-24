@@ -127,6 +127,12 @@ export function CandidateEnquiryForm({
 
     setUploadProgress(null);
     if (result.status === 'error') {
+      if (result.fields) {
+        setErrors((prev) => ({
+          ...prev,
+          ...(result.fields as CandidateFormErrors),
+        }));
+      }
       setValidationState('error');
       setSubmitMessage(result.message);
       setTurnstileResetKey((k) => k + 1);

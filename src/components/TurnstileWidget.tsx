@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isTurnstileConfigured, TURNSTILE_SITE_KEY } from '../config/runtime';
 
 interface TurnstileApi {
@@ -34,9 +34,14 @@ function loadTurnstileScript(): Promise<void> {
     const existing = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
     if (existing) {
       existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load Turnstile')), {
-        once: true,
-      });
+      existing.addEventListener(
+        'error',
+        () => {
+          scriptPromise = null;
+          reject(new Error('Failed to load Turnstile'));
+        },
+        { once: true }
+      );
       return;
     }
 
@@ -77,6 +82,8 @@ export function TurnstileWidget({
   const widgetIdRef = useRef<string | null>(null);
   const onVerifyRef = useRef(onVerify);
   const onExpireRef = useRef(onExpire);
+  const [widgetError, setWidgetError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   onVerifyRef.current = onVerify;
   onExpireRef.current = onExpire;
@@ -85,6 +92,7 @@ export function TurnstileWidget({
     if (!isTurnstileConfigured() || !containerRef.current) return;
 
     let cancelled = false;
+    setWidgetError(null);
 
     loadTurnstileScript()
       .then(() => {
@@ -96,18 +104,27 @@ export function TurnstileWidget({
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
           theme,
-          callback: (token) => onVerifyRef.current(token),
+          callback: (token) => {
+            setWidgetError(null);
+            onVerifyRef.current(token);
+          },
           'expired-callback': () => {
             onVerifyRef.current('');
             onExpireRef.current?.();
           },
           'error-callback': () => {
             onVerifyRef.current('');
+            setWidgetError('Security verification could not complete. Please retry.');
           },
         });
       })
       .catch(() => {
-        onVerifyRef.current('');
+        if (!cancelled) {
+          onVerifyRef.current('');
+          setWidgetError(
+            'Security verification widget failed to load. Check network or content blockers and retry.'
+          );
+        }
       });
 
     return () => {
@@ -121,16 +138,36 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [theme]);
+  }, [theme, reloadNonce]);
 
   useEffect(() => {
     if (resetKey > 0 && widgetIdRef.current && window.turnstile) {
       window.turnstile.reset(widgetIdRef.current);
       onVerifyRef.current('');
+      setWidgetError(null);
     }
   }, [resetKey]);
 
   if (!isTurnstileConfigured()) return null;
 
-  return <div ref={containerRef} className="min-h-[65px]" />;
+  return (
+    <div className="space-y-2">
+      <div ref={containerRef} className="min-h-[65px]" />
+      {widgetError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+        >
+          <span>{widgetError}</span>
+          <button
+            type="button"
+            onClick={() => setReloadNonce((n) => n + 1)}
+            className="font-semibold underline underline-offset-2 hover:text-navy-900 cursor-pointer"
+          >
+            Retry Check
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

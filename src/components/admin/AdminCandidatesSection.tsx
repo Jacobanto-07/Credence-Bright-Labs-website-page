@@ -2,23 +2,36 @@ import { useMemo, useState } from 'react';
 import { Download, Lock, Search } from 'lucide-react';
 import { formatFileSize } from '../../lib/enquiryValidation';
 import type { DashboardCandidateRow } from '../../types/admin';
+import { AdminStatusBadge } from './AdminStatusBadge';
 
 interface AdminCandidatesSectionProps {
   rows: DashboardCandidateRow[];
   canAccessResumes: boolean;
+  canWrite: boolean;
   isDemoMode: boolean;
   onDownloadResume: (candidate: DashboardCandidateRow) => void;
+  onStatusChange: (id: string, status: DashboardCandidateRow['status']) => void;
 }
+
+const CANDIDATE_STATUS_OPTIONS: DashboardCandidateRow['status'][] = [
+  'new',
+  'reviewing',
+  'shortlisted',
+  'archived',
+];
 
 export function AdminCandidatesSection({
   rows,
   canAccessResumes,
+  canWrite,
   isDemoMode,
   onDownloadResume,
+  onStatusChange,
 }: AdminCandidatesSectionProps) {
   const [search, setSearch] = useState('');
   const [industryFilter, setIndustryFilter] = useState('');
   const [noticeFilter, setNoticeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   const industries = useMemo(
     () => Array.from(new Set(rows.map((r) => r.industry))).sort(),
@@ -34,13 +47,14 @@ export function AdminCandidatesSection({
     return rows.filter((row) => {
       if (industryFilter && row.industry !== industryFilter) return false;
       if (noticeFilter && row.noticePeriod !== noticeFilter) return false;
+      if (statusFilter && row.status !== statusFilter) return false;
       if (q) {
         const hay = `${row.candidateId} ${row.fullName} ${row.email} ${row.currentLocation} ${row.industry}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [rows, search, industryFilter, noticeFilter]);
+  }, [rows, search, industryFilter, noticeFilter, statusFilter]);
 
   return (
     <div className="space-y-5">
@@ -61,7 +75,7 @@ export function AdminCandidatesSection({
 
       {/* Filters */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div className="md:col-span-5 relative">
+        <div className="md:col-span-4 relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
           <input
             type="search"
@@ -76,7 +90,7 @@ export function AdminCandidatesSection({
           value={industryFilter}
           onChange={(e) => setIndustryFilter(e.target.value)}
           aria-label="Filter candidates by industry"
-          className="md:col-span-4 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-navy-900"
+          className="md:col-span-3 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-navy-900"
         >
           <option value="">All Industries</option>
           {industries.map((ind) => (
@@ -98,11 +112,24 @@ export function AdminCandidatesSection({
             </option>
           ))}
         </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter candidates by status"
+          className="md:col-span-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-navy-900"
+        >
+          <option value="">All Statuses</option>
+          {CANDIDATE_STATUS_OPTIONS.map((s) => (
+            <option key={s} value={s}>
+              {s.charAt(0).toUpperCase() + s.slice(1)}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Table */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="min-w-[1120px] w-full text-left text-xs sm:text-sm">
+        <table className="min-w-[1220px] w-full text-left text-xs sm:text-sm">
           <thead className="bg-surface-50 border-b border-slate-200 text-[11px] uppercase tracking-wide text-ink-500">
             <tr>
               <th className="px-4 py-3 font-semibold">Candidate ID</th>
@@ -114,13 +141,14 @@ export function AdminCandidatesSection({
               <th className="px-4 py-3 font-semibold">Current Location</th>
               <th className="px-4 py-3 font-semibold">Notice Period</th>
               <th className="px-4 py-3 font-semibold">Resume</th>
+              <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 font-semibold">Registered</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-12 text-center text-sm text-ink-500">
+                <td colSpan={11} className="px-4 py-12 text-center text-sm text-ink-500">
                   No matching candidate records found.
                 </td>
               </tr>
@@ -164,13 +192,33 @@ export function AdminCandidatesSection({
                         title={
                           isDemoMode
                             ? 'Demo record — no file exists in storage'
-                            : 'Authorised admin access required'
+                            : 'Authorised recruiter or super admin access required'
                         }
                         className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-ink-500"
                       >
                         <Lock className="h-3 w-3" aria-hidden="true" />
                         {isDemoMode ? 'Demo Only' : 'Restricted'}
                       </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap">
+                    {canWrite && !isDemoMode ? (
+                      <select
+                        aria-label={`Status for ${row.fullName}`}
+                        value={row.status}
+                        onChange={(e) =>
+                          onStatusChange(row.id, e.target.value as DashboardCandidateRow['status'])
+                        }
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-navy-900"
+                      >
+                        {CANDIDATE_STATUS_OPTIONS.map((s) => (
+                          <option key={s} value={s}>
+                            {s.charAt(0).toUpperCase() + s.slice(1)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <AdminStatusBadge status={row.status} />
                     )}
                   </td>
                   <td className="px-4 py-3.5 text-xs text-ink-500 tabular-nums whitespace-nowrap">
