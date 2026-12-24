@@ -69,7 +69,7 @@ export function AdminCandidatesSection({
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-ink-600 w-fit">
           <Lock className="h-3.5 w-3.5 text-navy-900" aria-hidden="true" />
-          Private R2 Resume Access
+          Restricted Resume Access (Demo)
         </span>
       </div>
 

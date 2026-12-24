@@ -4,10 +4,7 @@ export type AdminSectionId =
   | 'candidates'
   | 'ta360'
   | 'jobs'
-  | 'general'
-  | 'notifications'
-  | 'users'
-  | 'audit';
+  | 'general';
 
 export type EmployerWorkflowStatus =
   | 'New'

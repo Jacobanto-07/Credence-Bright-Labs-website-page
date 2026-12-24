@@ -8,9 +8,8 @@ import type {
 
 /**
  * STRICTLY FICTIONAL DEMONSTRATION DATA.
- * Displayed only when an administrator explicitly opens the unauthenticated
- * Read-Only UI Preview while the Cloudflare Workers API is not configured.
- * Never persisted to browser storage and never mixed with live API records.
+ * Displayed only when inspecting the read-only Staff Portal UI preview.
+ * Never persisted to browser storage.
  */
 export const DEMO_EMPLOYER_ENQUIRIES: DashboardEmployerRow[] = [
   {

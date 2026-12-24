@@ -1,10 +1,12 @@
-import { useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
   ChevronRight,
+  Mail,
+  MapPin,
+  Phone,
 } from 'lucide-react';
-import { CandidateEnquiryForm } from '../components/CandidateEnquiryForm';
+import { COMPANY_CONTACT } from '../data/contactPageData';
 import { JobVacanciesSection } from '../components/JobVacanciesSection';
 import { SafeImage } from '../components/SafeImage';
 import { SITE_IMAGES } from '../data/siteContent';
@@ -12,6 +14,7 @@ import type { JobVacancy } from '../types/jobs';
 
 interface JobSeekersPageProps {
   onNavigateHome: (sectionId?: string) => void;
+  onNavigateContact: () => void;
   onNavigateIndustries: () => void;
   onNavigateAbout: () => void;
   onNavigateHireTalent: () => void;
@@ -19,12 +22,11 @@ interface JobSeekersPageProps {
 
 export function JobSeekersPage({
   onNavigateHome,
+  onNavigateContact,
   onNavigateIndustries,
   onNavigateAbout,
   onNavigateHireTalent,
 }: JobSeekersPageProps) {
-  const [selectedVacancy, setSelectedVacancy] = useState<JobVacancy | null>(null);
-
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
@@ -32,9 +34,8 @@ export function JobSeekersPage({
     }
   };
 
-  const handleApplyForJob = (job: JobVacancy) => {
-    setSelectedVacancy(job);
-    scrollToSection('candidate-registration');
+  const handleApplyForJob = (_job: JobVacancy) => {
+    onNavigateContact();
   };
 
   return (
@@ -82,8 +83,8 @@ export function JobSeekersPage({
               Your Career. Your Next Opportunity.
             </h1>
             <p className="mt-4 max-w-2xl text-[15px] sm:text-[17px] leading-[1.65] text-slate-200/95">
-              Discover career opportunities across industries and take the next
-              step in your professional journey with Credence Bright Labs.
+              Discover career opportunities across industries and connect with
+              Credence Bright Labs for your next professional step.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -98,10 +99,10 @@ export function JobSeekersPage({
 
               <button
                 type="button"
-                onClick={() => scrollToSection('candidate-registration')}
+                onClick={onNavigateContact}
                 className="group inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer whitespace-nowrap"
               >
-                <span>Submit Your Profile</span>
+                <span>Contact Us</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </button>
             </div>
@@ -112,55 +113,81 @@ export function JobSeekersPage({
       {/* 2. Job Opportunities Section */}
       <JobVacanciesSection
         onApplyForJob={handleApplyForJob}
-        onSubmitResumeClick={() => scrollToSection('candidate-registration')}
+        onContactClick={onNavigateContact}
       />
 
-      {/* 3. Job Seeker Registration Section */}
-      <section
-        id="candidate-registration"
-        className="bg-white py-12 sm:py-16 lg:py-20 scroll-mt-[72px]"
-      >
+      {/* 3. Connecting With Our Team (Informational — No Public Form) */}
+      <section className="bg-white py-12 sm:py-16 lg:py-20 scroll-mt-[72px]">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-3xl mb-8 sm:mb-10">
-            <p className="text-[13px] font-semibold tracking-wide text-electric-600">
-              Job Seeker Registration
-            </p>
-            <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-[1.12] tracking-[-0.02em] text-navy-900">
-              Share Your Professional Profile.
-            </h2>
-            <p className="mt-3 text-[15px] sm:text-base leading-[1.65] text-ink-600">
-              Tell us about your background, preferred industries, and career
-              direction so our recruitment team can review your profile against
-              suitable requirements once live intake is connected.
-            </p>
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-8">
-              <CandidateEnquiryForm
-                selectedVacancy={selectedVacancy}
-                onClearSelectedVacancy={() => setSelectedVacancy(null)}
-              />
+              <p className="text-[13px] font-semibold tracking-wide text-electric-600">
+                Connect With Our Recruitment Team
+              </p>
+              <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-[1.12] tracking-[-0.02em] text-navy-900">
+                Interested in Working With Us or Exploring Roles?
+              </h2>
+              <p className="mt-3 text-[15px] sm:text-base leading-[1.68] text-ink-600 max-w-2xl">
+                We recruit specialists and leaders across 18 industries for
+                partner organisations, as well as roles within Credence Bright
+                Labs. Reach out through our Contact Us page or write directly to
+                our office with your background details.
+              </p>
+
+              <div className="mt-8 rounded-2xl border border-slate-200 bg-surface-50 p-7 sm:p-8">
+                <h3 className="font-display text-lg font-bold text-navy-900">
+                  How to Reach Us Regarding Opportunities
+                </h3>
+                <p className="mt-2 text-sm leading-[1.68] text-ink-600">
+                  Use our single Contact Us page to share your target function,
+                  preferred location, and experience summary—or email our
+                  recruitment desk directly.
+                </p>
+
+                <div className="mt-6 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={onNavigateContact}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white hover:bg-electric-500 transition-colors cursor-pointer"
+                  >
+                    <span>Go to Contact Us</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+
+                  <a
+                    href={COMPANY_CONTACT.emailHref}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-navy-900 hover:bg-surface-50 transition-colors"
+                  >
+                    <Mail className="h-4 w-4 text-electric-600" aria-hidden="true" />
+                    <span>{COMPANY_CONTACT.email}</span>
+                  </a>
+                </div>
+              </div>
             </div>
 
             <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
               <div className="rounded-2xl border border-slate-200 bg-surface-50 p-6 sm:p-7">
                 <h3 className="font-display text-lg font-bold text-navy-900">
-                  Application &amp; Resume Guidelines
+                  Direct Office Contact
                 </h3>
-                <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-600 divide-y divide-slate-200/80">
-                  <li className="pt-0">
-                    Attach an updated PDF, DOC, or DOCX resume (maximum 2 MB).
-                  </li>
-                  <li className="pt-3">
-                    Specify your core function, years of experience, and
-                    preferred locations so consultants match relevant mandates.
-                  </li>
-                  <li className="pt-3">
-                    Compensation fields are optional and handled confidentially
-                    for role alignment only.
-                  </li>
-                </ul>
+                <div className="mt-4 space-y-3 text-sm">
+                  <p className="flex items-center gap-2.5 text-navy-900 font-medium break-all">
+                    <Mail className="h-4 w-4 text-electric-600 shrink-0" aria-hidden="true" />
+                    <a href={COMPANY_CONTACT.emailHref} className="hover:underline">
+                      {COMPANY_CONTACT.email}
+                    </a>
+                  </p>
+                  <p className="flex items-center gap-2.5 text-navy-900 font-medium">
+                    <Phone className="h-4 w-4 text-electric-600 shrink-0" aria-hidden="true" />
+                    <a href={COMPANY_CONTACT.phoneHref} className="hover:underline tabular-nums">
+                      {COMPANY_CONTACT.phone}
+                    </a>
+                  </p>
+                  <p className="flex items-start gap-2.5 text-ink-600">
+                    <MapPin className="h-4 w-4 text-electric-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{COMPANY_CONTACT.address}</span>
+                  </p>
+                </div>
               </div>
 
               <div className="rounded-2xl bg-navy-950 p-6 sm:p-7 text-white">

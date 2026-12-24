@@ -23,37 +23,36 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
     label: 'Legal & Privacy',
     title: 'Privacy Policy',
     summary:
-      'How Credence Bright Labs handles information shared through this corporate website, including recruitment enquiries, candidate profiles, and future backend integration readiness.',
+      'How Credence Bright Labs handles information shared with our corporate website and direct business channels.',
     sections: [
       {
-        heading: '1. Scope & Current Website Status',
+        heading: '1. Scope & Website Communication',
         paragraphs: [
           `This Privacy Policy applies to the ${SITE_BRAND.displayName} corporate website. It does not govern the separate Credence TA360 SaaS platform, which operates under its own environment and customer agreements.`,
-          'While live backend submission services are pending configuration, employer enquiries, contact messages, and candidate profiles entered into website forms remain strictly in temporary page memory for client-side validation and are not transmitted, stored in databases, or saved in browser local storage.',
+          'This website provides informational pages and direct email and telephone contact links. It does not collect online enquiry forms, candidate registration forms, or resume uploads.',
         ],
       },
       {
-        heading: '2. Information We May Collect Once Live Services Are Enabled',
+        heading: '2. Direct Email & Phone Enquiries',
         paragraphs: [
-          'When our Cloudflare-hosted backend API is activated, we may collect only the information you choose to submit through official enquiry forms:',
+          'When you choose to write to our official email address or call our office, we use only the contact details and information you share in order to respond to your recruitment, career, or Credence TA360 enquiry:',
         ],
         bullets: [
-          'Employer Hiring Enquiries: contact person name, company name, business email, phone number, optional company website, industry, and position requirements.',
-          'Candidate Submissions: full name, contact details, current and preferred locations, industry, functional area, experience summary, notice period, optional compensation preferences, and resume attachment (PDF, DOC, or DOCX up to 2 MB).',
-          'General & TA360 Enquiries: contact details, enquiry category, subject, and message contents.',
+          'Your name, email address, phone number, and message details shared voluntarily via email.',
+          'Any role or organisational context you choose to provide when contacting our team.',
         ],
       },
       {
-        heading: '3. Resume & Data Security',
+        heading: '3. Data Confidentiality & Purpose',
         paragraphs: [
-          'Our architecture separates employer enquiries, candidate submissions, and general messages. When connected to live storage, resumes are designed to be stored privately—never at public links—and accessed only by authorized recruitment staff with role-based permissions and audit logging.',
-          'Submitting a candidate profile enables our team to review your background for potentially suitable mandates; it does not constitute a job offer or guarantee employment.',
+          'Information shared with our team is used solely for business communication, recruitment consulting discussions, or Credence TA360 enquiries.',
+          'Reaching out to express interest in career opportunities or hiring partnerships enables our team to connect with you; it does not constitute a binding contract or offer of employment.',
         ],
       },
       {
         heading: '4. Your Rights & Contact',
         paragraphs: [
-          'You may request access, correction, or deletion of personal information held by our team once live data processing is enabled. Reach our team directly for privacy inquiries:',
+          'You may request access, correction, or deletion of personal contact details shared with our team. Reach us directly for privacy inquiries:',
         ],
         showContactLinks: true,
       },
@@ -69,13 +68,13 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
         heading: '1. Use of This Website',
         paragraphs: [
           `This website provides corporate information about ${SITE_BRAND.displayName}, our multi-industry recruitment and talent acquisition consulting services, and our proprietary recruitment management platform, Credence TA360.`,
-          'You agree to use this website lawfully and not to attempt unauthorized access, automated scraping, spam submission, or disruption of site availability.',
+          'You agree to use this website lawfully and not to attempt unauthorized access, automated scraping, or disruption of site availability.',
         ],
       },
       {
-        heading: '2. Recruitment Enquiries & No Placement Guarantee',
+        heading: '2. Contact Enquiries & No Placement Guarantee',
         paragraphs: [
-          'Information submitted through employer or candidate forms represents an expression of interest and does not create a binding recruitment contract, retainer agreement, or employment offer.',
+          'Information shared via business email or phone represents an expression of interest and does not create a binding recruitment contract, retainer agreement, or employment offer.',
           'Active job vacancies are published only when verified requirements are connected to the website. When no live vacancy feed is connected, no active roles are advertised.',
         ],
       },
@@ -94,7 +93,7 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
       {
         heading: '5. Updates to These Terms',
         paragraphs: [
-          'These terms may be updated as our services and backend integrations evolve. Continued use of the website after updates are published indicates acceptance of the revised terms.',
+          'These terms may be updated as our services evolve. Continued use of the website after updates are published indicates acceptance of the revised terms.',
         ],
       },
     ],
@@ -103,7 +102,7 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
     label: 'Legal & Privacy',
     title: 'Cookie Policy',
     summary:
-      'Information about browser storage, cookies, and security verification technologies used—or prepared for future use—on the Credence Bright Labs corporate website.',
+      'Information about browser storage and cookies on the Credence Bright Labs corporate website.',
     sections: [
       {
         heading: '1. Current Cookie & Browser Storage Usage',
@@ -113,16 +112,15 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '2. Strictly Necessary & Security Technologies',
+        heading: '2. Strictly Necessary Technologies',
         paragraphs: [
-          'When Cloudflare Turnstile spam protection is configured in the future, Cloudflare may perform privacy-preserving security verification checks to protect public enquiry forms from automated abuse.',
-          'Any future essential cookies introduced for site security or routing will remain strictly limited to delivering requested functionality.',
+          'Any essential technical storage used for site routing or security remains strictly limited to delivering requested functionality.',
         ],
       },
       {
         heading: '3. Managing Browser Preferences',
         paragraphs: [
-          'You can review, restrict, or clear cookies and site data at any time through your web browser settings. Blocking strictly necessary security checks once active may affect form submission availability.',
+          'You can review, restrict, or clear cookies and site data at any time through your web browser settings.',
         ],
       },
       {

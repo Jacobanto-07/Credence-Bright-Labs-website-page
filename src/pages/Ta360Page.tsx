@@ -126,6 +126,15 @@ export function Ta360Page({
                 >
                   Contact Us
                 </button>
+
+                <a
+                  href="https://ta360.credencebrightlabs.in/login"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-md px-2 py-3 text-sm font-semibold text-blue-300 underline underline-offset-4 decoration-blue-300/40 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
+                >
+                  TA360 Login
+                </a>
               </div>
             </div>
 
@@ -337,13 +346,14 @@ export function Ta360Page({
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </button>
 
-              <button
-                type="button"
-                onClick={onNavigateContact}
-                className="inline-flex items-center justify-center rounded-md border border-white/30 bg-navy-950/35 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+              <a
+                href="https://ta360.credencebrightlabs.in/login"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-md border border-white/30 bg-navy-950/35 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
               >
                 {TA360_PAGE_CONTENT.closingSecondaryCta}
-              </button>
+              </a>
             </div>
           </div>
         </div>

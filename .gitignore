@@ -11,10 +11,17 @@ coverage/
 !.dev.vars.example
 .wrangler/
 
+# Dedicated local secrets folder (keep template + readme only)
+local-secrets/*
+!local-secrets/README.md
+!local-secrets/google-ids.example.json
+
 # Local Google Drive/Sheets IDs and Service Account credentials (never commit)
 google-config.txt
+google-ids.json
 *service-account*.json
 *service_account*.json
 *credentials*.json
+*-key.json
 *.pem
 *.key

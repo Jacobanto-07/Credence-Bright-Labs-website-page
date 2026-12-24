@@ -42,28 +42,17 @@ The Cloudflare Worker mints short-lived OAuth2 access tokens server-side using W
 
 ---
 
-## 3. Local Development Testing (`wrangler dev`)
+## 3. Simple Local Testing (Windows One-Click Launcher)
 
-1. Copy `.dev.vars.example` to `.dev.vars`:
-   ```bash
-   cp .dev.vars.example .dev.vars
-   ```
-2. Populate `.dev.vars` with a test/staging Google Drive folder & Sheets IDs, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` (with `\n` preserved), and a random `SESSION_SIGNING_SECRET`.
-3. Start the Worker locally on port `8787` alongside the Vite dev server (`http://127.0.0.1:3000`, which proxies `/api` to `http://127.0.0.1:8787`):
-   ```bash
-   # Terminal 1 — Cloudflare Worker API
-   npm run dev:worker
+You do **not** need multiple terminal windows or manual `.dev.vars` formatting:
 
-   # Terminal 2 — Vite frontend
-   VITE_API_BASE_URL="/" npm run dev
-   ```
-4. Bootstrap a local `super_admin` user (first write automatically initializes the `Staff_Users` header row in `CBL_System_Logs`):
-   ```bash
-   curl -X POST http://127.0.0.1:8787/api/auth/bootstrap \
-     -H "Content-Type: application/json" \
-     -H "X-Bootstrap-Secret: local-dev-bootstrap-secret-change-me" \
-     -d '{"email":"admin@credencebrightlabs.in","fullName":"Local Admin","password":"ChangeThisLocalPass123!"}'
-   ```
+1. Copy your existing **`google-config.txt`** (or copy `local-secrets/google-ids.example.json` to `local-secrets/google-ids.json` and fill in the 8 IDs) into the **`local-secrets/`** folder:
+   - `local-secrets/google-config.txt`
+2. Copy your downloaded Google Service Account JSON key into the **`local-secrets/`** folder and name it **`service-account.json`**:
+   - `local-secrets/service-account.json`
+3. **Double-click `start-local.bat`** in the project root folder (or run `npm run dev:local` on macOS/Linux).
+   - It automatically validates all 8 Google IDs, reads the Service Account JSON without exposing secrets, generates gitignored `.dev.vars` with random local session secrets, and starts both the Cloudflare Worker API (`http://127.0.0.1:8787`) and the website (`http://localhost:3000`) in one window.
+4. Once running, open `http://localhost:3000` in your browser (and optionally bootstrap a local `super_admin` via `/api/auth/bootstrap` using `ADMIN_BOOTSTRAP_SECRET` from `.dev.vars`).
 
 ---
 

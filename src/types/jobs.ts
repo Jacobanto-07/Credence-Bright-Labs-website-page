@@ -37,17 +37,3 @@ export interface JobFilterState {
   employmentType: '' | EmploymentType;
 }
 
-export type JobsFeedResult =
-  | {
-      status: 'not_configured';
-      vacancies: [];
-    }
-  | {
-      status: 'loaded';
-      vacancies: JobVacancy[];
-    }
-  | {
-      status: 'error';
-      vacancies: [];
-      message: string;
-    };

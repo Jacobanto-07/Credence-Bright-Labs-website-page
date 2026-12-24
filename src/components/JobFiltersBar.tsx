@@ -49,7 +49,7 @@ export function JobFiltersBar({
               ? `${resultCount} ${resultCount === 1 ? 'role' : 'roles'} found`
               : activeCount > 0
                 ? `${activeCount} ${activeCount === 1 ? 'filter' : 'filters'} selected`
-                : 'Filters ready for live vacancies'}
+                : 'No active vacancies published'}
           </span>
 
           {activeCount > 0 && (

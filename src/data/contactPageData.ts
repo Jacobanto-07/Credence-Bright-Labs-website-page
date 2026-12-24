@@ -1,8 +1,5 @@
-export type EnquiryType = 'Employer' | 'Job Seeker' | 'TA360' | 'General';
-
 export interface EnquiryCategory {
-  id: string;
-  enquiryType: EnquiryType;
+  id: 'employer' | 'job-seeker' | 'ta360';
   label: string;
   title: string;
   description: string;
@@ -23,8 +20,10 @@ export interface ContactInfoItem {
 export const COMPANY_CONTACT = {
   email: 'info@credencebrightlabs.in',
   emailHref: 'mailto:info@credencebrightlabs.in',
+  gmailComposeHref:
+    'https://mail.google.com/mail/?view=cm&fs=1&to=info%40credencebrightlabs.in',
   phone: '9535394456',
-  phoneHref: 'tel:9535394456',
+  phoneHref: 'tel:+919535394456',
   address: 'Vinayaka Nagar, Whitefield, Bangalore',
 } as const;
 
@@ -52,47 +51,35 @@ export const CONTACT_PAGE_CONTENT = {
   heading: 'Contact Us',
   heroHeadline: 'Get in Touch With Our Team',
   heroDescription:
-    'Reach our Whitefield, Bangalore office directly or route your enquiry to our hiring, careers, or Credence TA360 teams.',
-  formHeadline: 'Send an Enquiry',
-  formDescription:
-    'Complete the form below to prepare and validate your message. Backend submission integration is pending until your live mail or CRM service is configured.',
-  pendingNotice:
-    'Backend integration pending: Form submission is currently disabled so no enquiries are lost or falsely marked as sent. You can validate all fields below to test the form readiness.',
+    'Reach our Whitefield, Bangalore office directly by email or phone regarding recruitment consulting, career opportunities, or Credence TA360.',
+  directHeadline: 'Start a Conversation Directly',
+  directDescription:
+    'Connect directly with our team at Credence Bright Labs. Send an email via Gmail or call our Whitefield office to discuss hiring mandates, career opportunities, or Credence TA360.',
 } as const;
 
 export const ENQUIRY_CATEGORIES: EnquiryCategory[] = [
   {
     id: 'employer',
-    enquiryType: 'Employer',
-    label: 'Employer Enquiries',
+    label: 'Hiring Solutions',
     title: 'Looking to Hire Talent?',
     description:
-      'Tell us about your recruitment requirements. Our team can help you identify and attract the right professionals.',
-    ctaLabel: 'Submit Hiring Enquiry',
+      'Explore how our recruitment consultants support IT and non-IT hiring across industries.',
+    ctaLabel: 'Explore Hire Talent',
   },
   {
     id: 'job-seeker',
-    enquiryType: 'Job Seeker',
-    label: 'Job Seeker Enquiries',
+    label: 'Careers',
     title: 'Looking for Your Next Opportunity?',
     description:
-      'Connect with us and share your professional profile to explore potential career opportunities.',
-    ctaLabel: 'Connect With Us',
+      'Learn about career opportunities and how to connect with our recruitment team.',
+    ctaLabel: 'View Careers',
   },
   {
     id: 'ta360',
-    enquiryType: 'TA360',
-    label: 'Technology & TA360 Enquiries',
-    title: 'Interested in Recruitment Technology?',
+    label: 'Recruitment Technology',
+    title: 'Interested in Credence TA360?',
     description:
-      'Discover Credence TA360 and learn how our recruitment management platform can support your hiring operations.',
-    ctaLabel: 'Request a Demo',
+      'Explore our recruitment management platform or reach out for a walkthrough.',
+    ctaLabel: 'Explore Credence TA360',
   },
-];
-
-export const ENQUIRY_TYPE_OPTIONS: { value: EnquiryType; label: string }[] = [
-  { value: 'Employer', label: 'Employer' },
-  { value: 'Job Seeker', label: 'Job Seeker' },
-  { value: 'TA360', label: 'TA360' },
-  { value: 'General', label: 'General' },
 ];

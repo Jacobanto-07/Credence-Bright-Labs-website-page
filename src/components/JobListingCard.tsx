@@ -87,7 +87,7 @@ export function JobListingCard({ job, onApply }: JobListingCardProps) {
           onClick={() => onApply(job)}
           className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-navy-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-electric-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer whitespace-nowrap"
         >
-          <span>Apply Now</span>
+          <span>Enquire Now</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>

@@ -142,12 +142,12 @@ export function AdminOverviewSection({
 
         <div className="rounded-xl border border-slate-200 bg-white p-6">
           <h3 className="font-display text-base font-bold text-navy-900">
-            Cloudflare Backend Readiness
+            Standalone Website Architecture
           </h3>
           <ul className="mt-3 space-y-2 text-xs sm:text-sm text-ink-600 leading-relaxed list-disc pl-5">
-            <li>Authentication &amp; RBAC prepared for Cloudflare Workers + D1 revocable sessions.</li>
-            <li>Resume downloads prepared for private Cloudflare R2 streaming with audit logs.</li>
-            <li>Separate from the standalone Credence TA360 SaaS application and backend.</li>
+            <li>Corporate website operates cleanly without backend API calls or environment-variable dependencies.</li>
+            <li>Public enquiries are handled directly via business email and office telephone channels.</li>
+            <li>Separate from the standalone Credence TA360 SaaS application and login environment.</li>
           </ul>
         </div>
       </div>

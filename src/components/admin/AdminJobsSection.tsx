@@ -130,7 +130,7 @@ export function AdminJobsSection({
           onClick={openCreate}
           title={
             isDemoMode
-              ? 'Connect Cloudflare backend to create real vacancies'
+              ? 'Read-only demo preview'
               : !canWrite
                 ? 'Read-only role'
                 : 'Add a new job vacancy'

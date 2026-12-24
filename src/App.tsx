@@ -7,9 +7,6 @@ import { WhySection } from './components/WhySection';
 import { ClosingCtaSection } from './components/ClosingCtaSection';
 import { Footer } from './components/Footer';
 
-const HireTalentModal = lazy(() =>
-  import('./components/HireTalentModal').then((m) => ({ default: m.HireTalentModal }))
-);
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
@@ -86,12 +83,12 @@ const PAGE_SEO: Record<AppPage, { title: string; description: string }> = {
   'hire-talent': {
     title: "Let's Build Your Team | Credence Bright Labs",
     description:
-      'Submit structured IT and non-IT hiring requirements across multiple positions with the Credence Bright Labs recruitment consulting team.',
+      'Learn how Credence Bright Labs partners with employers for IT and non-IT recruitment consulting across industries.',
   },
   careers: {
     title: 'Careers & Job Opportunities | Credence Bright Labs',
     description:
-      'Discover career opportunities across industries, filter active vacancies when connected, and submit your professional profile to Credence Bright Labs.',
+      'Explore career opportunities across industries and connect with the Credence Bright Labs recruitment team.',
   },
   admin: {
     title: 'Staff Portal | Credence Bright Labs',
@@ -101,7 +98,7 @@ const PAGE_SEO: Record<AppPage, { title: string; description: string }> = {
   privacy: {
     title: 'Privacy Policy | Credence Bright Labs',
     description:
-      'Privacy Policy for the Credence Bright Labs corporate website covering recruitment enquiries, candidate profiles, and data handling practices.',
+      'Privacy Policy for the Credence Bright Labs corporate website covering contact enquiries and data handling practices.',
   },
   terms: {
     title: 'Terms & Conditions | Credence Bright Labs',
@@ -163,9 +160,6 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<string>(() =>
     getActiveNavForPage(getPageFromHash())
   );
-  const [modalOpen, setModalOpen] = useState(false);
-  const [presetVertical, setPresetVertical] = useState<string>('');
-  const [presetIndustry, setPresetIndustry] = useState<string>('');
   const [hirePageIndustry, setHirePageIndustry] = useState<string>('');
 
   useEffect(() => {
@@ -266,9 +260,7 @@ export default function App() {
 
   const handleEnquiryAction = (vertical?: string, industry?: string) => {
     if (vertical === 'Credence TA360 Platform Inquiry') {
-      setPresetVertical(vertical);
-      setPresetIndustry(industry ?? '');
-      setModalOpen(true);
+      navigateTo('contact');
       return;
     }
     navigateTo('hire-talent', industry);
@@ -376,6 +368,7 @@ export default function App() {
               <HireTalentPage
                 initialIndustry={hirePageIndustry}
                 onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateContact={() => navigateTo('contact')}
                 onNavigateServices={() => navigateTo('recruitment-services')}
                 onNavigateIndustries={() => navigateTo('industries')}
                 onNavigateTa360={() => navigateTo('our-technology')}
@@ -384,6 +377,7 @@ export default function App() {
             ) : currentPage === 'careers' ? (
               <JobSeekersPage
                 onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateContact={() => navigateTo('contact')}
                 onNavigateIndustries={() => navigateTo('industries')}
                 onNavigateAbout={() => navigateTo('about')}
                 onNavigateHireTalent={() => navigateTo('hire-talent')}
@@ -405,22 +399,7 @@ export default function App() {
       </main>
 
       {currentPage !== 'admin' && (
-        <>
-          <Footer
-            onNavigate={(id) => navigateTo(id)}
-          />
-
-          {modalOpen && (
-            <Suspense fallback={null}>
-              <HireTalentModal
-                isOpen={modalOpen}
-                initialVertical={presetVertical}
-                initialIndustry={presetIndustry}
-                onClose={() => setModalOpen(false)}
-              />
-            </Suspense>
-          )}
-        </>
+        <Footer onNavigate={(id) => navigateTo(id)} />
       )}
     </div>
   );

@@ -80,8 +80,8 @@ export const TA360_PAGE_CONTENT = {
   closingHeadline: 'Schedule a Product Walkthrough',
   closingDescription:
     'See how Credence TA360 fits your team structure, reporting cadence, and recruiter workflows.',
-  closingPrimaryCta: 'Request a Product Demonstration',
-  closingSecondaryCta: 'Contact Our Team',
+  closingPrimaryCta: 'Contact Us for TA360',
+  closingSecondaryCta: 'TA360 Login',
 } as const;
 
 export const TA360_CORE_FEATURES: Ta360Feature[] = [
