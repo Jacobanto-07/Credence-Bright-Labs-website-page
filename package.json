@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "dev:worker": "wrangler dev --port 8787",
+    "dev:worker": "wrangler dev --config worker/wrangler.toml --env-file .dev.vars --port 8787",
     "dev:local": "node scripts/start-local.mjs",
     "build": "vite build",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

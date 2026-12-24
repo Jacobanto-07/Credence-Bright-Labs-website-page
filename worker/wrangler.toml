@@ -1,0 +1,50 @@
+# Cloudflare Worker configuration for the Credence Bright Labs corporate website API.
+# Kept inside worker/ so the repository root remains clean for Cloudflare Pages static deployments.
+# Primary data storage: Dedicated Google Drive & Google Sheets workspace
+# ("Credence Bright Labs – Website Data"), completely separate from Credence TA360.
+# Do NOT bind Cloudflare D1 or R2 to this Worker.
+
+name = "credence-bright-labs-api"
+main = "index.ts"
+compatibility_date = "2026-01-15"
+
+# Non-secret environment variables
+[vars]
+ENVIRONMENT = "production"
+STORAGE_BACKEND = "google_drive_sheets"
+# Comma-separated list of exact allowed browser origins (never "*" for auth routes)
+ALLOWED_ORIGINS = "https://credencebrightlabs.in"
+MAX_RESUME_BYTES = "2097152"
+# Set to "true" in production once TURNSTILE_SECRET_KEY is configured via `wrangler secret put`
+TURNSTILE_ENABLED = "true"
+SESSION_TTL_HOURS = "12"
+
+# Google Drive & Google Sheets resource IDs (Credence Bright Labs – Website Data ONLY)
+GDRIVE_ROOT_FOLDER_ID = ""
+GDRIVE_RESUMES_FOLDER_ID = ""
+GDRIVE_SYSTEM_LOGS_FOLDER_ID = ""
+GSHEET_HIRING_ENQUIRIES_ID = ""
+GSHEET_CONTACT_ENQUIRIES_ID = ""
+GSHEET_CANDIDATE_APPLICATIONS_ID = ""
+GSHEET_EMAIL_LOGS_ID = ""
+GSHEET_SYSTEM_LOGS_ID = ""
+
+# Transactional email notification defaults (delivery remains inactive until explicitly enabled + secret set)
+EMAIL_ENABLED = "false"
+EMAIL_PROVIDER = "disabled"
+EMAIL_FROM_ADDRESS = "no-reply@credencebrightlabs.in"
+EMAIL_FROM_NAME = "Credence Bright Labs"
+EMAIL_REPLY_TO = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_RECRUITMENT = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_CANDIDATES = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_TA360 = "info@credencebrightlabs.in"
+EMAIL_RECIPIENT_GENERAL = "info@credencebrightlabs.in"
+EMAIL_WEBSITE_URL = "https://credencebrightlabs.in"
+EMAIL_PUBLIC_CONTACT_EMAIL = "info@credencebrightlabs.in"
+EMAIL_PUBLIC_CONTACT_PHONE = "9535394456"
+EMAIL_PUBLIC_CONTACT_ADDRESS = "Vinayaka Nagar, Whitefield, Bangalore"
+EMAIL_MAX_RETRIES = "3"
+
+# Scheduled background retries for failed email notifications + expired session revocation cleanup
+[triggers]
+crons = ["*/15 * * * *"]

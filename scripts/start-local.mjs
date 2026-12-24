@@ -61,11 +61,15 @@ function main() {
   console.log('  -> Press Ctrl+C (or close this window) to stop both.');
   console.log('');
 
-  const workerProc = spawn(process.execPath, [wranglerBin, 'dev', '--port', '8787'], {
-    cwd: rootDir,
-    env: process.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  const workerProc = spawn(
+    process.execPath,
+    [wranglerBin, 'dev', '--config', 'worker/wrangler.toml', '--env-file', '.dev.vars', '--port', '8787'],
+    {
+      cwd: rootDir,
+      env: process.env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }
+  );
 
   const webProc = spawn(
     process.execPath,

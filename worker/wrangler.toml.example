@@ -1,0 +1,32 @@
+# Copy to `worker/wrangler.toml` after provisioning the Google Drive folder & Sheets workspace.
+# Never commit real service account keys, tokens, or secrets to public repositories.
+# Note: This Worker serves ONLY the Credence Bright Labs corporate website.
+
+name = "credence-bright-labs-api"
+main = "index.ts"
+compatibility_date = "2026-01-15"
+
+# Non-secret environment variables
+[vars]
+ENVIRONMENT = "production"
+STORAGE_BACKEND = "google_drive_sheets"
+# Comma-separated list of exact allowed browser origins (never "*" for auth routes)
+ALLOWED_ORIGINS = "https://YOUR_PAGES_DOMAIN.pages.dev"
+MAX_RESUME_BYTES = "2097152"
+# Set to "true" in production once TURNSTILE_SECRET_KEY is configured via `wrangler secret put`
+TURNSTILE_ENABLED = "true"
+SESSION_TTL_HOURS = "12"
+
+# Dedicated Google Drive & Google Sheets workspace ("Credence Bright Labs – Website Data")
+GDRIVE_ROOT_FOLDER_ID = "REPLACE_WITH_GDRIVE_ROOT_FOLDER_ID"
+GDRIVE_RESUMES_FOLDER_ID = "REPLACE_WITH_CANDIDATE_RESUMES_FOLDER_ID"
+GDRIVE_SYSTEM_LOGS_FOLDER_ID = "REPLACE_WITH_SYSTEM_LOGS_FOLDER_ID"
+GSHEET_HIRING_ENQUIRIES_ID = "REPLACE_WITH_CBL_HIRING_ENQUIRIES_SHEET_ID"
+GSHEET_CONTACT_ENQUIRIES_ID = "REPLACE_WITH_CBL_CONTACT_ENQUIRIES_SHEET_ID"
+GSHEET_CANDIDATE_APPLICATIONS_ID = "REPLACE_WITH_CBL_CANDIDATE_APPLICATIONS_SHEET_ID"
+GSHEET_EMAIL_LOGS_ID = "REPLACE_WITH_CBL_EMAIL_NOTIFICATION_LOGS_SHEET_ID"
+GSHEET_SYSTEM_LOGS_ID = "REPLACE_WITH_CBL_SYSTEM_LOGS_SHEET_ID"
+
+# Scheduled background retries for failed email notifications + expired session revocation cleanup
+[triggers]
+crons = ["*/15 * * * *"]
