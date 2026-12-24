@@ -6,9 +6,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Cpu,
-  Globe,
   Info,
-  Linkedin,
   Mail,
   MapPin,
   Phone,
@@ -66,8 +64,6 @@ const INFO_ICON_MAP = {
   email: Mail,
   phone: Phone,
   address: MapPin,
-  linkedin: Linkedin,
-  social: Globe,
 } as const;
 
 function validateContactForm(values: ContactFormValues): ContactFormErrors {
@@ -233,7 +229,7 @@ export function ContactPage({
   return (
     <div className="pt-[72px]">
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden bg-navy-950 text-white py-20 sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-navy-950 text-white py-12 sm:py-16 lg:py-18">
         <div className="absolute inset-0">
           <SafeImage
             src={SITE_IMAGES.contactHero}
@@ -256,7 +252,7 @@ export function ContactPage({
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs text-slate-300 mb-8"
+            className="flex items-center gap-2 text-xs text-slate-300 mb-5 sm:mb-6"
           >
             <button
               type="button"
@@ -275,89 +271,67 @@ export function ContactPage({
             <p className="text-[13px] font-medium tracking-wide text-blue-300/95">
               {CONTACT_PAGE_CONTENT.heading} · Credence Bright Labs
             </p>
-            <h1 className="mt-4 font-display headline-balance text-[clamp(2.25rem,4.5vw,3.75rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
+            <h1 className="mt-3 font-display headline-balance text-[clamp(2rem,4.3vw,3.4rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
               {CONTACT_PAGE_CONTENT.heroHeadline}
             </h1>
-            <p className="mt-6 max-w-2xl text-base sm:text-[17px] leading-[1.7] text-slate-200/95">
+            <p className="mt-4 max-w-2xl text-[15px] sm:text-[17px] leading-[1.65] text-slate-200/95">
               {CONTACT_PAGE_CONTENT.heroDescription}
             </p>
           </div>
         </div>
       </section>
 
-      {/* 2. Three Enquiry Categories */}
-      <section className="bg-surface-50 py-16 sm:py-20 border-b border-slate-200/80">
+      {/* 2. Quick Category Strip + Contact Form + Direct Contact Info */}
+      <section
+        id="contact-form"
+        className="scroll-mt-[72px] bg-white py-10 sm:py-14 lg:py-18 border-b border-slate-200/80"
+      >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-2xl mb-10">
-            <p className="text-[13px] font-medium text-electric-600">
-              How Can We Help?
-            </p>
-            <h2 className="mt-2 font-display text-[clamp(1.65rem,2.6vw,2.2rem)] font-bold tracking-[-0.02em] text-navy-900">
-              Choose an Enquiry Category
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {/* Compact 3-way routing strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-8 sm:pb-10 mb-8 sm:mb-10 border-b border-slate-200">
             {ENQUIRY_CATEGORIES.map((category) => {
               const Icon =
                 CATEGORY_ICON_MAP[
                   category.id as keyof typeof CATEGORY_ICON_MAP
                 ];
               return (
-                <article
+                <button
                   key={category.id}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
+                  type="button"
+                  onClick={() => {
+                    if (category.enquiryType === 'Employer') {
+                      onNavigateHireTalent();
+                    } else if (category.enquiryType === 'Job Seeker') {
+                      onNavigateCareers();
+                    } else {
+                      selectCategoryAndScroll(category.enquiryType);
+                    }
+                  }}
+                  className="group flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-surface-50 p-4 sm:p-5 text-left transition-colors duration-150 hover:border-electric-600/50 hover:bg-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600"
                 >
-                  <div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
-                      <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-150 group-hover:bg-electric-600">
+                      <Icon className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
                     </div>
-                    <p className="mt-5 text-xs font-medium text-electric-600">
-                      {category.label}
-                    </p>
-                    <h3 className="mt-1.5 font-display text-xl font-semibold text-navy-900 leading-snug">
-                      {category.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-[1.68] text-ink-600">
-                      {category.description}
-                    </p>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-electric-600">
+                        {category.label}
+                      </p>
+                      <p className="font-display text-sm sm:text-base font-semibold text-navy-900 truncate">
+                        {category.ctaLabel}
+                      </p>
+                    </div>
                   </div>
-
-                  <div className="mt-7 pt-5 border-t border-slate-100">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (category.enquiryType === 'Employer') {
-                          onNavigateHireTalent();
-                        } else if (category.enquiryType === 'Job Seeker') {
-                          onNavigateCareers();
-                        } else {
-                          selectCategoryAndScroll(category.enquiryType);
-                        }
-                      }}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-navy-900 transition-colors group-hover:text-electric-600 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 rounded-sm"
-                    >
-                      {category.ctaLabel}
-                      <ArrowRight
-                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-                </article>
+                  <ArrowRight
+                    className="h-4 w-4 text-navy-900 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-electric-600"
+                    aria-hidden="true"
+                  />
+                </button>
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* 3. Contact Form + 4. Contact Information Placeholders */}
-      <section
-        id="contact-form"
-        className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
-      >
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Form Column */}
             <div className="lg:col-span-7">
               <p className="text-[13px] font-medium text-electric-600">
@@ -734,7 +708,7 @@ export function ContactPage({
               </form>
             </div>
 
-            {/* Contact Information Editable Placeholders Column */}
+            {/* Direct Contact Information Column */}
             <aside className="lg:col-span-5 lg:pt-12">
               <div className="rounded-2xl border border-slate-200 bg-surface-50 p-7 sm:p-8">
                 <p className="text-[13px] font-medium text-electric-600">
@@ -744,14 +718,13 @@ export function ContactPage({
                   Direct Details
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-ink-500">
-                  Official corporate contact channels below are ready to be
-                  populated once confirmed before launch.
+                  Reach the Credence Bright Labs team directly by email, phone,
+                  or at our Bangalore office.
                 </p>
 
                 <dl className="mt-7 divide-y divide-slate-200 border-t border-b border-slate-200">
                   {CONTACT_INFO_LIST.map((item) => {
-                    const Icon =
-                      INFO_ICON_MAP[item.id as keyof typeof INFO_ICON_MAP];
+                    const Icon = INFO_ICON_MAP[item.id];
                     return (
                       <div key={item.id} className="flex items-start gap-3.5 py-4">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white border border-slate-200 text-navy-900 mt-0.5">
@@ -766,11 +739,19 @@ export function ContactPage({
                             {item.label}
                           </dt>
                           <dd className="mt-0.5 text-sm text-ink-600">
-                            {item.value}
+                            {item.href ? (
+                              <a
+                                href={item.href}
+                                className={`inline-block rounded-sm font-medium text-navy-900 hover:text-electric-600 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 ${
+                                  item.id === 'phone' ? 'tabular-nums' : 'break-all'
+                                }`}
+                              >
+                                {item.value}
+                              </a>
+                            ) : (
+                              <span>{item.value}</span>
+                            )}
                           </dd>
-                          <p className="mt-0.5 text-[11px] text-ink-500">
-                            {item.note}
-                          </p>
                         </div>
                       </div>
                     );
@@ -789,51 +770,6 @@ export function ContactPage({
                 </div>
               </div>
             </aside>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Final CTA */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-20 sm:py-24 lg:py-28 text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 right-0 h-96 w-96 rounded-full bg-electric-500/18 blur-3xl"
-        />
-
-        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-3xl">
-            <p className="text-[13px] font-medium text-blue-300/95">
-              Credence Bright Labs
-            </p>
-            <h2 className="mt-4 font-display headline-balance text-[clamp(2rem,3.8vw,3.25rem)] font-bold leading-[1.1] tracking-[-0.025em] text-white">
-              {CONTACT_PAGE_CONTENT.finalCtaHeadline}
-            </h2>
-            <p className="mt-5 max-w-xl text-base sm:text-[17px] leading-[1.68] text-slate-200/95">
-              {CONTACT_PAGE_CONTENT.finalCtaDescription}
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-6">
-              <button
-                type="button"
-                onClick={() =>
-                  document
-                    .getElementById('contact-form')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-              >
-                Start an Enquiry
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigateHome('home')}
-                className="text-sm font-medium text-slate-200 underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-white transition-colors whitespace-nowrap cursor-pointer"
-              >
-                Back to Homepage
-              </button>
-            </div>
           </div>
         </div>
       </section>

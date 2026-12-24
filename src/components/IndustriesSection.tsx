@@ -32,11 +32,11 @@ export function IndustriesSection({
   return (
     <section
       id="industries"
-      className="scroll-mt-[72px] bg-surface-50 py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+      className="scroll-mt-[72px] bg-surface-50 py-12 sm:py-16 lg:py-22 border-b border-slate-200/80"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
         {/* Header + Interactive Filter Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-slate-200">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-slate-200">
           <div className="max-w-2xl">
             <p className="text-[13px] font-medium text-electric-600">
               Industries We Serve
@@ -83,7 +83,7 @@ export function IndustriesSection({
         {/* Photographic showcase cards */}
         {photoIndustries.length > 0 && (
           <div
-            className={`mt-12 grid grid-cols-1 gap-8 ${
+            className={`mt-8 sm:mt-10 grid grid-cols-1 gap-6 sm:gap-8 ${
               photoIndustries.length === 1
                 ? 'md:grid-cols-2'
                 : photoIndustries.length === 2
@@ -169,7 +169,7 @@ export function IndustriesSection({
         )}
 
         {/* Explore All Industries navigation link */}
-        <div className="mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-8 border-t border-slate-200">
+        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 sm:pt-8 border-t border-slate-200">
           <p className="text-sm text-ink-600">
             Showing {visibleIndustries.length} featured sectors across{' '}
             {DETAILED_INDUSTRIES.length} industry practices

@@ -113,16 +113,16 @@ export function loadServerEmailConfig(env: WorkerEnv): ServerEmailConfig {
       websiteUrl: normalizeSafeWebsiteUrl(env.EMAIL_WEBSITE_URL),
       contactEmailPlaceholder:
         cleanText(env.EMAIL_PUBLIC_CONTACT_EMAIL ?? '', 160) ||
-        'Business Email — to be configured',
+        'info@credencebrightlabs.in',
       contactPhonePlaceholder:
         cleanText(env.EMAIL_PUBLIC_CONTACT_PHONE ?? '', 80) ||
-        'Contact Number — to be configured',
+        '9535394456',
       contactAddressPlaceholder:
         cleanText(env.EMAIL_PUBLIC_CONTACT_ADDRESS ?? '', 240) ||
-        'Office Address — to be configured',
+        'Vinayaka Nagar, Whitefield, Bangalore',
       privacyEmailPlaceholder:
         cleanText(env.EMAIL_PUBLIC_PRIVACY_EMAIL ?? '', 160) ||
-        'Privacy Contact — to be configured',
+        'info@credencebrightlabs.in',
     },
   };
 }

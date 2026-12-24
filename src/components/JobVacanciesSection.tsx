@@ -75,13 +75,12 @@ export function JobVacanciesSection({
           <p className="text-[13px] font-semibold tracking-wide text-electric-600">
             Active Openings
           </p>
-          <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.02em] text-navy-900">
+          <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-[1.12] tracking-[-0.02em] text-navy-900">
             Explore Job Opportunities.
           </h2>
-          <p className="mt-4 text-[15px] sm:text-base leading-[1.7] text-ink-600">
-            Search open mandates across industries, functions, locations, and
-            experience levels. Every listing displayed here comes directly from
-            verified active requirements once our vacancies feed is connected.
+          <p className="mt-3 text-[15px] sm:text-base leading-[1.65] text-ink-600">
+            Filter active client mandates by function, location, or experience
+            level once the live listings service is connected.
           </p>
         </div>
 

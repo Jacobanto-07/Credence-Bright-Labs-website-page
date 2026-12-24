@@ -114,7 +114,7 @@ Open the temporary `*.pages.dev` preview URL assigned by Cloudflare Pages and ve
 - [ ] `VITE_API_BASE_URL` and `VITE_TURNSTILE_SITE_KEY` left unset until backend setup is ready
 - [ ] First production build succeeded on temporary `*.pages.dev` URL
 - [ ] All pages, direct refreshes, images, logos, and fonts checked on desktop & mobile
-- [ ] Official contact details updated in `src/data/contactPageData.ts` before launch
+- [x] Official contact details configured in `src/data/contactPageData.ts` (`info@credencebrightlabs.in`, `9535394456`, `Vinayaka Nagar, Whitefield, Bangalore`)
 - [ ] Legal pages (`#/privacy`, `#/terms`, `#/cookies`) reviewed with registered entity details
 - [ ] `credencebrightlabs.in` connected with **Active** SSL
 - [ ] `ta360.credencebrightlabs.in` confirmed completely unaffected

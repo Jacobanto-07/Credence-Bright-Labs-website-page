@@ -25,6 +25,7 @@ import {
   type ServiceIconKey,
 } from '../data/servicesPageData';
 import { SITE_IMAGES } from '../data/siteContent';
+import { ExpandableSection } from '../components/ExpandableSection';
 import { SafeImage } from '../components/SafeImage';
 
 const SERVICE_ICON_MAP: Record<ServiceIconKey, LucideIcon> = {
@@ -55,10 +56,13 @@ export function ServicesPage({
   onNavigateContact,
   onHireClick,
 }: ServicesPageProps) {
+  const primaryServices = RECRUITMENT_SERVICE_CARDS.slice(0, 6);
+  const specialisedServices = RECRUITMENT_SERVICE_CARDS.slice(6);
+
   return (
     <div className="pt-[72px]">
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden bg-navy-950 text-white py-20 sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-navy-950 text-white py-12 sm:py-16 lg:py-20">
         <div className="absolute inset-0">
           <SafeImage
             src={SITE_IMAGES.servicesHero}
@@ -81,7 +85,7 @@ export function ServicesPage({
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs text-slate-300 mb-8"
+            className="flex items-center gap-2 text-xs text-slate-300 mb-5 sm:mb-6"
           >
             <button
               type="button"
@@ -100,20 +104,20 @@ export function ServicesPage({
             <p className="text-[13px] font-medium tracking-wide text-blue-300/95">
               {SERVICES_PAGE_CONTENT.heading}
             </p>
-            <h1 className="mt-4 font-display headline-balance text-[clamp(2.25rem,4.5vw,3.75rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
+            <h1 className="mt-3 font-display headline-balance text-[clamp(2rem,4.3vw,3.5rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
               {SERVICES_PAGE_CONTENT.heroHeadline}
             </h1>
-            <p className="mt-6 max-w-2xl text-base sm:text-[17px] leading-[1.7] text-slate-200/95">
+            <p className="mt-4 max-w-2xl text-[15px] sm:text-[17px] leading-[1.65] text-slate-200/95">
               {SERVICES_PAGE_CONTENT.heroDescription}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 onClick={() =>
                   onHireClick('Recruitment & Talent Acquisition Consulting')
                 }
-                className="group inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-6 sm:px-7 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
               >
                 Hire Talent
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -122,20 +126,20 @@ export function ServicesPage({
               <button
                 type="button"
                 onClick={onNavigateContact}
-                className="inline-flex items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 backdrop-blur-xs transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 backdrop-blur-xs transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
               >
-                Talk to Our Recruitment Team
+                Contact Us
               </button>
             </div>
           </div>
 
           {/* Quiet internal jump anchors */}
-          <div className="mt-14 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-8 gap-y-2 text-[13px] font-medium text-slate-300">
+          <div className="mt-8 sm:mt-10 pt-5 border-t border-white/15 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium text-slate-300">
             {[
-              { id: 'services-catalog', label: '12 Recruitment Services' },
+              { id: 'services-catalog', label: 'Core Services' },
               { id: 'it-recruitment', label: 'IT Recruitment' },
               { id: 'non-it-recruitment', label: 'Non-IT Recruitment' },
-              { id: 'hiring-approach', label: 'Our Hiring Approach' },
+              { id: 'hiring-approach', label: 'Hiring Approach' },
               { id: 'who-we-work-with', label: 'Who We Work With' },
             ].map((anchor) => (
               <button
@@ -146,7 +150,7 @@ export function ServicesPage({
                     .getElementById(anchor.id)
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }
-                className="min-h-[38px] py-1.5 rounded-sm hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400"
+                className="min-h-[38px] py-1 rounded-sm hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400"
               >
                 {anchor.label}
               </button>
@@ -155,18 +159,18 @@ export function ServicesPage({
         </div>
       </section>
 
-      {/* 2. Our Recruitment Services — 12 Cards */}
+      {/* 2. Our Recruitment Services — 6 Core + 6 Expandable Specialised */}
       <section
         id="services-catalog"
-        className="scroll-mt-[72px] bg-surface-50 py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-surface-50 py-12 sm:py-16 lg:py-20 border-b border-slate-200/80"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-slate-200">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-8 sm:pb-10 border-b border-slate-200">
             <div className="max-w-2xl">
               <p className="text-[13px] font-medium text-electric-600">
                 Our Recruitment Services
               </p>
-              <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+              <h2 className="mt-2 font-display headline-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
                 End-to-End Hiring Capabilities Across Functions
               </h2>
             </div>
@@ -176,17 +180,17 @@ export function ServicesPage({
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {RECRUITMENT_SERVICE_CARDS.map((service) => {
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+            {primaryServices.map((service) => {
               const Icon = SERVICE_ICON_MAP[service.icon];
               return (
                 <article
                   key={service.id}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 sm:p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
+                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
                         <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                       </div>
                       <span className="font-display text-xs font-semibold text-ink-500 tabular-nums pt-1">
@@ -194,15 +198,15 @@ export function ServicesPage({
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-lg font-semibold text-navy-900 leading-snug">
+                    <h3 className="mt-4 font-display text-lg font-semibold text-navy-900 leading-snug">
                       {service.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-[1.65] text-ink-600">
+                    <p className="mt-2.5 text-sm leading-[1.62] text-ink-600">
                       {service.description}
                     </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-100">
+                  <div className="mt-5 pt-4 border-t border-slate-100">
                     <button
                       type="button"
                       onClick={() =>
@@ -221,13 +225,61 @@ export function ServicesPage({
               );
             })}
           </div>
+
+          <div className="mt-7 sm:mt-8">
+            <ExpandableSection
+              title={`Explore ${specialisedServices.length} Specialised Hiring Services`}
+              subtitle="Bulk & Volume Hiring · Campus & Freshers · Talent Mapping · Niche Skill Hiring · Leadership Advisory · RPO"
+            >
+              <div className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+                {specialisedServices.map((service) => {
+                  const Icon = SERVICE_ICON_MAP[service.icon];
+                  return (
+                    <article
+                      key={service.id}
+                      className="group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-surface-50 p-5 transition-colors duration-150 hover:border-electric-600/40"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
+                            <Icon className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
+                          </div>
+                          <span className="font-display text-xs font-semibold text-ink-500 tabular-nums pt-1">
+                            {service.number}
+                          </span>
+                        </div>
+                        <h3 className="mt-4 font-display text-base font-semibold text-navy-900 leading-snug">
+                          {service.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-[1.6] text-ink-600">
+                          {service.description}
+                        </p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-slate-200/80">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onHireClick('Recruitment & Talent Acquisition Consulting')
+                          }
+                          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-navy-900 transition-colors group-hover:text-electric-600 cursor-pointer"
+                        >
+                          Discuss this service
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </ExpandableSection>
+          </div>
         </div>
       </section>
 
       {/* 3. IT Recruitment Capabilities (Deep Navy Band) */}
       <section
         id="it-recruitment"
-        className="scroll-mt-[72px] relative overflow-hidden bg-navy-950 text-white py-20 sm:py-24 lg:py-28"
+        className="scroll-mt-[72px] relative overflow-hidden bg-navy-950 text-white py-12 sm:py-16 lg:py-20"
       >
         <div
           aria-hidden="true"
@@ -235,9 +287,9 @@ export function ServicesPage({
         />
 
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
             <div className="lg:col-span-6 flex">
-              <div className="relative w-full overflow-hidden rounded-xl border border-white/12 bg-navy-900 min-h-[320px] lg:min-h-full">
+              <div className="relative w-full overflow-hidden rounded-xl border border-white/12 bg-navy-900 min-h-[240px] sm:min-h-[300px] lg:min-h-full">
                 <SafeImage
                   src={SITE_IMAGES.servicesIt}
                   alt="Software engineers and cloud architects collaborating inside a glass-enclosed technology studio"
@@ -299,10 +351,10 @@ export function ServicesPage({
       {/* 4. Non-IT Recruitment Capabilities (Crisp White Band) */}
       <section
         id="non-it-recruitment"
-        className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-white py-12 sm:py-16 lg:py-20 border-b border-slate-200/80"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between order-2 lg:order-1">
               <div>
                 <p className="text-[13px] font-medium text-electric-600">
@@ -355,7 +407,7 @@ export function ServicesPage({
             </div>
 
             <div className="lg:col-span-6 flex order-1 lg:order-2">
-              <div className="relative w-full overflow-hidden rounded-xl border border-slate-200/80 bg-surface-100 shadow-[0_12px_36px_rgba(10,25,50,0.06)] min-h-[320px] lg:min-h-full">
+              <div className="relative w-full overflow-hidden rounded-xl border border-slate-200/80 bg-surface-100 shadow-[0_12px_36px_rgba(10,25,50,0.06)] min-h-[240px] sm:min-h-[300px] lg:min-h-full">
                 <SafeImage
                   src={SITE_IMAGES.servicesNonIt}
                   alt="Business leaders across finance, HR, operations, and strategy meeting in a bright glass boardroom"
@@ -368,25 +420,25 @@ export function ServicesPage({
         </div>
       </section>
 
-      {/* 5. Our Hiring Approach — 6-Step Process */}
+      {/* 5. Our Hiring Approach & Expandable Organisational Fit */}
       <section
         id="hiring-approach"
-        className="scroll-mt-[72px] bg-surface-50 py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-surface-50 py-12 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-2xl pb-12 border-b border-slate-200">
+          <div className="max-w-2xl pb-8 sm:pb-10 border-b border-slate-200">
             <p className="text-[13px] font-medium text-electric-600">
               How We Deliver
             </p>
-            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+            <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
               {SERVICES_PAGE_CONTENT.processHeadline}
             </h2>
-            <p className="mt-4 text-base leading-[1.7] text-ink-600">
+            <p className="mt-3 text-[15px] sm:text-base leading-[1.65] text-ink-600">
               {SERVICES_PAGE_CONTENT.processDescription}
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-9">
             {HIRING_PROCESS_STEPS.map((step) => (
               <div
                 key={step.stepNumber}
@@ -409,57 +461,44 @@ export function ServicesPage({
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* 6. Who We Work With */}
-      <section
-        id="who-we-work-with"
-        className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28"
-      >
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-2xl pb-12 border-b border-slate-200">
-            <p className="text-[13px] font-medium text-electric-600">
-              Organisational Fit
-            </p>
-            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
-              {SERVICES_PAGE_CONTENT.whoHeadline}
-            </h2>
-            <p className="mt-4 text-base leading-[1.7] text-ink-600">
-              {SERVICES_PAGE_CONTENT.whoDescription}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 border-b border-slate-200">
-            {SERVICE_CLIENT_SEGMENTS.map((segment) => (
-              <div
-                key={segment.number}
-                className="py-10 lg:px-8 lg:first:pl-0 lg:last:pr-0 flex flex-col"
-              >
-                <span className="font-display text-sm font-bold text-electric-600 tabular-nums">
-                  {segment.number}.
-                </span>
-                <h3 className="mt-3 font-display text-xl font-semibold text-navy-900 tracking-[-0.015em]">
-                  {segment.title}
-                </h3>
-                <p className="mt-3 text-sm leading-[1.7] text-ink-600">
-                  {segment.description}
-                </p>
-                <ul className="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-sm text-navy-900/90">
-                  {segment.highlights.map((item) => (
-                    <li key={item} className="leading-relaxed">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+          <div id="who-we-work-with" className="scroll-mt-[84px] mt-10 sm:mt-12">
+            <ExpandableSection
+              title={SERVICES_PAGE_CONTENT.whoHeadline}
+              subtitle="Startups & Growth-Stage · Mid-Sized Enterprises · Large & Multi-Location Organisations"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                {SERVICE_CLIENT_SEGMENTS.map((segment) => (
+                  <div
+                    key={segment.number}
+                    className="py-5 lg:py-4 lg:px-6 lg:first:pl-0 lg:last:pr-0 flex flex-col"
+                  >
+                    <span className="font-display text-sm font-bold text-electric-600 tabular-nums">
+                      {segment.number}.
+                    </span>
+                    <h3 className="mt-2 font-display text-lg font-semibold text-navy-900 tracking-[-0.015em]">
+                      {segment.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-[1.65] text-ink-600">
+                      {segment.description}
+                    </p>
+                    <ul className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs sm:text-sm text-navy-900/90">
+                      {segment.highlights.map((item) => (
+                        <li key={item} className="leading-relaxed">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
-            ))}
+            </ExpandableSection>
           </div>
         </div>
       </section>
 
-      {/* 7. Closing CTA */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-20 sm:py-24 lg:py-28 text-white">
+      {/* 6. Closing CTA */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-12 sm:py-16 lg:py-20 text-white">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-28 right-0 h-96 w-96 rounded-full bg-electric-500/18 blur-3xl"

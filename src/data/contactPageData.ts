@@ -9,78 +9,55 @@ export interface EnquiryCategory {
   ctaLabel: string;
 }
 
-export interface ContactPlaceholderItem {
-  id: string;
+export interface ContactInfoItem {
+  id: 'email' | 'phone' | 'address';
   label: string;
   value: string;
-  note: string;
+  href?: string;
 }
 
 /**
- * Replace the placeholder strings below with official Credence Bright Labs
- * contact details before publishing. Changes automatically update both the
- * Contact Us page and the global site footer.
+ * Official Credence Bright Labs contact details displayed across
+ * the Contact Us page, global footer, and legal notices.
  */
-export const CONTACT_PLACEHOLDERS: {
-  email: string;
-  phone: string;
-  address: string;
-  linkedin: string;
-  socialMedia: string;
-} = {
-  email: 'Business Email — to be configured',
-  phone: 'Contact Number — to be configured',
-  address: 'Office Address — to be configured',
-  linkedin: 'LinkedIn Page — to be configured',
-  socialMedia: 'Company Social Media — to be configured',
-};
+export const COMPANY_CONTACT = {
+  email: 'info@credencebrightlabs.in',
+  emailHref: 'mailto:info@credencebrightlabs.in',
+  phone: '9535394456',
+  phoneHref: 'tel:9535394456',
+  address: 'Vinayaka Nagar, Whitefield, Bangalore',
+} as const;
 
-export const CONTACT_INFO_LIST: ContactPlaceholderItem[] = [
+export const CONTACT_INFO_LIST: ContactInfoItem[] = [
   {
     id: 'email',
     label: 'Business Email',
-    value: CONTACT_PLACEHOLDERS.email,
-    note: 'Add your official corporate email address.',
+    value: COMPANY_CONTACT.email,
+    href: COMPANY_CONTACT.emailHref,
   },
   {
     id: 'phone',
     label: 'Contact Number',
-    value: CONTACT_PLACEHOLDERS.phone,
-    note: 'Add your primary business telephone number.',
+    value: COMPANY_CONTACT.phone,
+    href: COMPANY_CONTACT.phoneHref,
   },
   {
     id: 'address',
     label: 'Office Address',
-    value: CONTACT_PLACEHOLDERS.address,
-    note: 'Add your registered office or headquarters address.',
-  },
-  {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    value: CONTACT_PLACEHOLDERS.linkedin,
-    note: 'Add your official company LinkedIn URL.',
-  },
-  {
-    id: 'social',
-    label: 'Company Social Media',
-    value: CONTACT_PLACEHOLDERS.socialMedia,
-    note: 'Add any additional verified corporate profiles.',
+    value: COMPANY_CONTACT.address,
   },
 ];
 
 export const CONTACT_PAGE_CONTENT = {
   heading: 'Contact Us',
-  heroHeadline: "Let's Start a Conversation.",
+  heroHeadline: 'Get in Touch With Our Team',
   heroDescription:
-    "Whether you're looking to hire exceptional talent, explore career opportunities or discover our recruitment technology, we'd love to hear from you.",
+    'Reach our Whitefield, Bangalore office directly or route your enquiry to our hiring, careers, or Credence TA360 teams.',
   formHeadline: 'Send an Enquiry',
   formDescription:
-    'Complete the form below to prepare and validate your enquiry. Backend submission integration is pending until your live mail or CRM service is configured.',
+    'Complete the form below to prepare and validate your message. Backend submission integration is pending until your live mail or CRM service is configured.',
   pendingNotice:
     'Backend integration pending: Form submission is currently disabled so no enquiries are lost or falsely marked as sent. You can validate all fields below to test the form readiness.',
-  finalCtaHeadline: 'Your Next Step Starts Here.',
-  finalCtaDescription:
-    "Let's discuss how Credence Bright Labs can support your business or career journey.",
 } as const;
 
 export const ENQUIRY_CATEGORIES: EnquiryCategory[] = [

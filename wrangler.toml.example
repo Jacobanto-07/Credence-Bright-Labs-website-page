@@ -27,9 +27,9 @@ SESSION_TTL_HOURS = "12"
 # EMAIL_RECIPIENT_TA360 = "ta360@credencebrightlabs.in"
 # EMAIL_RECIPIENT_GENERAL = "contact@credencebrightlabs.in"
 # EMAIL_WEBSITE_URL = "https://credencebrightlabs.in"
-# EMAIL_PUBLIC_CONTACT_EMAIL = "Business Email — to be configured"
-# EMAIL_PUBLIC_CONTACT_PHONE = "Contact Number — to be configured"
-# EMAIL_PUBLIC_CONTACT_ADDRESS = "Office Address — to be configured"
+# EMAIL_PUBLIC_CONTACT_EMAIL = "info@credencebrightlabs.in"
+# EMAIL_PUBLIC_CONTACT_PHONE = "9535394456"
+# EMAIL_PUBLIC_CONTACT_ADDRESS = "Vinayaka Nagar, Whitefield, Bangalore"
 # EMAIL_MAX_RETRIES = "3"
 
 # Cloudflare D1 database binding

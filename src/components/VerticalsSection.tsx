@@ -29,10 +29,10 @@ export function VerticalsSection({
       {/* Vertical A: Recruitment & Talent Acquisition Consulting (Light Architectural Band) */}
       <section
         id="recruitment-services"
-        className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-white py-12 sm:py-16 lg:py-22 border-b border-slate-200/80"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
             {/* Editorial Copy & Capabilities */}
             <div className="lg:col-span-6 flex flex-col justify-between">
               <div>
@@ -40,19 +40,19 @@ export function VerticalsSection({
                   {SITE_BRAND.verticals.consulting.label} · Core Business
                 </p>
 
-                <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.75rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+                <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3.1vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
                   {SITE_BRAND.verticals.consulting.title}
                 </h2>
 
-                <p className="mt-5 max-w-xl text-base leading-[1.68] text-ink-600">
+                <p className="mt-4 max-w-xl text-[15px] sm:text-base leading-[1.65] text-ink-600">
                   {SITE_BRAND.verticals.consulting.description}
                 </p>
 
-                <div className="mt-10 divide-y divide-slate-200 border-t border-b border-slate-200">
+                <div className="mt-7 divide-y divide-slate-200 border-t border-b border-slate-200">
                   {CONSULTING_CAPABILITIES.map((capability) => (
                     <div
                       key={capability.number}
-                      className="grid grid-cols-[2.25rem_1fr] gap-4 py-5"
+                      className="grid grid-cols-[2.25rem_1fr] gap-3.5 py-4"
                     >
                       <span className="font-display text-sm font-semibold text-electric-600 tabular-nums pt-0.5">
                         {capability.number}.
@@ -61,7 +61,7 @@ export function VerticalsSection({
                         <h3 className="font-display text-base font-semibold text-navy-900">
                           {capability.title}
                         </h3>
-                        <p className="mt-1.5 text-sm leading-[1.65] text-ink-600">
+                        <p className="mt-1 text-sm leading-[1.6] text-ink-600">
                           {capability.description}
                         </p>
                       </div>
@@ -70,7 +70,7 @@ export function VerticalsSection({
                 </div>
               </div>
 
-              <div className="mt-9 flex flex-wrap items-center gap-5">
+              <div className="mt-7 flex flex-wrap items-center gap-5">
                 <button
                   type="button"
                   onClick={() => onHireClick('Recruitment & Talent Acquisition Consulting')}
@@ -91,7 +91,7 @@ export function VerticalsSection({
 
             {/* Editorial Photography */}
             <div className="lg:col-span-6 flex">
-              <div className="relative w-full overflow-hidden rounded-xl border border-slate-200/80 bg-surface-100 shadow-[0_12px_36px_rgba(10,25,50,0.06)] min-h-[320px] lg:min-h-full">
+              <div className="relative w-full overflow-hidden rounded-xl border border-slate-200/80 bg-surface-100 shadow-[0_12px_36px_rgba(10,25,50,0.06)] min-h-[260px] sm:min-h-[320px] lg:min-h-full">
                 <SafeImage
                   src={SITE_IMAGES.consulting}
                   alt="Senior recruitment consultants advising a business leader inside a bright corporate boardroom"
@@ -107,7 +107,7 @@ export function VerticalsSection({
       {/* Vertical B: Recruitment Technology — Credence TA360 (Deep Navy SaaS Product Band) */}
       <section
         id="our-technology"
-        className="scroll-mt-[72px] relative overflow-hidden bg-navy-950 ta360-grid-bg py-20 sm:py-24 lg:py-28 text-white"
+        className="scroll-mt-[72px] relative overflow-hidden bg-navy-950 ta360-grid-bg py-12 sm:py-16 lg:py-22 text-white"
       >
         <div
           aria-hidden="true"
@@ -120,7 +120,7 @@ export function VerticalsSection({
 
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           {/* Header split */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-12 border-b border-white/12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-8 sm:pb-10 border-b border-white/12">
             <div className="lg:col-span-7">
               <p className="text-[13px] font-medium text-blue-300/95">
                 {SITE_BRAND.verticals.technology.label} · Proprietary SaaS Platform
@@ -155,7 +155,7 @@ export function VerticalsSection({
           </div>
 
           {/* Interactive platform showcase + workspace visual */}
-          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             {/* Left: TA360 Workflow Explorer */}
             <div className="lg:col-span-6 flex flex-col justify-between">
               <div>

@@ -46,30 +46,30 @@ export const SITE_BRAND = {
   tagline: 'Connecting Talent. Empowering Businesses.',
   productName: 'Credence TA360',
   heroSupport:
-    'Your trusted recruitment partner for every industry. We help organisations discover exceptional talent through strategic recruitment solutions, industry expertise and technology-driven hiring.',
+    'We partner with organisations to hire IT and non-IT talent and streamline hiring operations through Credence TA360.',
   verticals: {
     consulting: {
       label: 'Vertical 01',
       title: 'Recruitment & Talent Acquisition Consulting',
       description:
-        'Comprehensive IT and non-IT recruitment solutions connecting businesses with the right professionals across industries, roles, and experience levels.',
+        'Consultative hiring across technology, commercial, corporate, and industrial teams—tailored to your role scope and timelines.',
     },
     technology: {
       label: 'Vertical 02',
       title: 'Recruitment Technology – Credence TA360',
       description:
-        'Credence TA360 is our proprietary SaaS recruitment management platform designed to simplify hiring operations, organise team workflows, and empower recruitment professionals.',
+        'Our proprietary SaaS platform for managing open requirements, recruiter workloads, daily activity logs, and hiring MIS in one workspace.',
     },
   },
   industriesHeader: {
-    title: 'Talent Solutions Across Every Industry.',
+    title: 'Cross-Sector Hiring Coverage.',
     description:
-      'From emerging startups to established enterprises, we support diverse hiring requirements across multiple industries.',
+      'Dedicated search across 18 technology, industrial, financial, consumer, and service industries.',
   },
   closingCta: {
     title: "Let's Build Your Team Together.",
     description:
-      'Whether you need one specialist or an entire team, Credence Bright Labs is ready to support your recruitment requirements.',
+      'Connect with our team to scope an upcoming hire, request a TA360 walkthrough, or discuss a general partnership.',
     buttonLabel: 'Discuss Your Hiring Needs',
   },
 } as const;
@@ -99,11 +99,10 @@ export const SITE_IMAGES = {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '#home', id: 'home' },
-  { label: 'About Us', href: '#about', id: 'about' },
-  { label: 'Recruitment Services', href: '#recruitment-services', id: 'recruitment-services' },
-  { label: 'Industries We Serve', href: '#industries', id: 'industries' },
-  { label: 'Credence TA360', href: '#our-technology', id: 'our-technology' },
-  { label: 'Contact Us', href: '#contact', id: 'contact' },
+  { label: 'About Us', href: '#/about', id: 'about' },
+  { label: 'Services', href: '#/services', id: 'recruitment-services' },
+  { label: 'Industries', href: '#/industries', id: 'industries' },
+  { label: 'Credence TA360', href: '#/ta360', id: 'our-technology' },
 ];
 
 export const CONSULTING_CAPABILITIES: ServiceCapability[] = [
@@ -111,25 +110,25 @@ export const CONSULTING_CAPABILITIES: ServiceCapability[] = [
     number: '01',
     title: 'Executive & Leadership Search',
     description:
-      'Confidential, research-led hiring for senior leaders, department heads, and critical strategic appointments.',
+      'Confidential search for senior executives, department heads, and critical strategic appointments.',
   },
   {
     number: '02',
     title: 'Permanent & Specialist Hiring',
     description:
-      'End-to-end talent acquisition for mid-to-senior technical, functional, and domain-specific roles across IT and non-IT teams.',
+      'Full-cycle hiring for technical, functional, and domain-specific roles with long-term team alignment.',
   },
   {
     number: '03',
-    title: 'Startup & Growth Team Building',
+    title: 'Volume & Growth Hiring',
     description:
-      'Structured hiring support for emerging businesses establishing core engineering, commercial, and operational teams.',
+      'Structured multi-role hiring programmes for new team launches, expansions, and operational scale-ups.',
   },
   {
     number: '04',
     title: 'Contract & Project Staffing',
     description:
-      'Flexible recruitment engagement models tailored for time-bound transformations, expansions, and specialized initiatives.',
+      'Fixed-term specialist resourcing for time-bound transformations and project deliverables.',
   },
 ];
 
@@ -211,7 +210,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
     group: 'it',
     categoryLabel: 'IT & Digital',
     summary:
-      'Software engineering, cloud infrastructure, cybersecurity, data platforms, product management, and digital transformation talent.',
+      'Software engineering, cloud infrastructure, cybersecurity, data platforms, and product roles.',
     roles: ['Software Engineers', 'Cloud & DevOps', 'Data & Analytics', 'Product & UX'],
     image: SITE_IMAGES.industryTech,
     imageAlt: 'Software engineering and product specialists collaborating in a glass-walled studio',
@@ -222,7 +221,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
     group: 'non-it',
     categoryLabel: 'Industrial & Core',
     summary:
-      'Precision engineering, plant operations, automation, quality assurance, maintenance, and industrial leadership talent.',
+      'Plant operations, process engineering, industrial automation, quality control, and maintenance leadership.',
     roles: ['Plant Heads', 'Process Engineers', 'Quality Assurance', 'Automation Specialists'],
     image: SITE_IMAGES.industryManufacturing,
     imageAlt: 'Engineering leaders reviewing operations inside a modern precision manufacturing facility',
@@ -233,7 +232,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
     group: 'non-it',
     categoryLabel: 'Corporate & Finance',
     summary:
-      'Accounting, corporate finance, risk governance, audit, investment operations, and executive financial leadership.',
+      'Corporate finance, risk governance, statutory audit, treasury operations, and leadership mandates.',
     roles: ['Finance Controllers', 'Risk & Compliance', 'FP&A Analysts', 'Audit Leads'],
     image: SITE_IMAGES.industryFinance,
     imageAlt: 'Financial executives discussing strategy in a contemporary high-rise boardroom',
@@ -244,7 +243,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
     group: 'non-it',
     categoryLabel: 'Healthcare',
     summary:
-      'Clinical operations, pharmaceutical specialists, regulatory affairs, medical technology, and healthcare administration professionals.',
+      'Clinical operations, pharmaceutical specialists, regulatory affairs, and hospital management.',
     roles: ['Clinical Operations', 'Regulatory Affairs', 'Quality & Compliance', 'Hospital Admin'],
   },
   {
@@ -253,7 +252,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
     group: 'non-it',
     categoryLabel: 'Operations',
     summary:
-      'Procurement, warehousing, demand planning, distribution networks, and end-to-end supply chain management roles.',
+      'Procurement, warehousing, demand planning, and distribution network management.',
     roles: ['Procurement Leads', 'Logistics Managers', 'Demand Planners', 'Operations Heads'],
   },
   {
@@ -262,35 +261,34 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
     group: 'it',
     categoryLabel: 'IT & Digital',
     summary:
-      'Go-to-market teams, solutions architects, customer success leaders, and technical product specialists scaling software companies.',
+      'Solutions architecture, enterprise sales, customer success, and technical product scaling teams.',
     roles: ['Solutions Architects', 'Customer Success', 'Enterprise Sales', 'Platform Engineering'],
   },
 ];
 
-
 export const WHY_PILLARS: PillarItem[] = [
   {
     number: '01',
-    title: 'Multi-Industry Recruitment Expertise',
+    title: 'Single Partner for Technical & Core Functions',
     description:
-      'Our consultants operate across diverse business sectors, bringing practical market awareness to every mandate — from high-growth startups to established organisations.',
+      'Coordinated hiring across software, product, corporate finance, commercial, and industrial operations without splitting vendors.',
   },
   {
     number: '02',
-    title: 'IT & Non-IT Hiring Capabilities',
+    title: 'Role Clarity Before Sourcing',
     description:
-      'A single recruitment partner covering engineering, product, and digital functions alongside finance, operations, commercial, industrial, and leadership roles.',
+      'We calibrate hiring criteria, team context, and compensation bands upfront so every shortlist matches real expectations.',
   },
   {
     number: '03',
-    title: 'Business-Focused Recruitment',
+    title: 'Sector-Specific Market Knowledge',
     description:
-      'We begin with your commercial objectives, team structure, and role expectations — aligning shortlists closely with organisational priorities rather than volume alone.',
+      'Consultants track compensation benchmarks, talent availability, and regulatory nuances across 18 distinct industries.',
   },
   {
     number: '04',
-    title: 'Technology-Enabled Hiring Processes',
+    title: 'Process Discipline Powered by Credence TA360',
     description:
-      'Supported by Credence TA360, our workflows maintain structured communication, clear pipeline visibility, and consistent execution from brief to hire.',
+      'Every requirement, screening note, and interview stage is tracked systematically for transparent status updates.',
   },
 ];

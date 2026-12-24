@@ -79,26 +79,14 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
           {/* Zone 2: Single-line navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-4 xl:gap-7"
+            className="hidden lg:flex items-center gap-5 xl:gap-7"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
                   key={item.id}
-                  href={
-                    item.id === 'about'
-                      ? '#/about'
-                      : item.id === 'industries'
-                        ? '#/industries'
-                        : item.id === 'recruitment-services'
-                          ? '#/services'
-                          : item.id === 'our-technology'
-                            ? '#/ta360'
-                            : item.id === 'contact'
-                              ? '#/contact'
-                              : item.href
-                  }
+                  href={item.href}
                   onClick={(e) => handleNavClick(e, item.id)}
                   className={`group relative py-1.5 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm ${
                     isActive
@@ -118,8 +106,20 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
             })}
           </nav>
 
-          {/* Zone 3: Single primary action */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Prominent Contact Us & Hire Talent CTAs */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <a
+              href="#/contact"
+              onClick={(e) => handleNavClick(e, 'contact')}
+              className={`hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-md border px-4 py-2 text-[13px] xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 ${
+                activeSection === 'contact'
+                  ? 'border-electric-400 bg-white/12 text-white'
+                  : 'border-white/28 bg-white/5 text-white hover:bg-white/12 hover:border-white/50'
+              }`}
+            >
+              Contact Us
+            </a>
+
             <button
               type="button"
               onClick={onHireClick}
@@ -150,26 +150,38 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
         >
           <nav
             aria-label="Mobile navigation"
-            className="flex flex-col px-6 py-8 max-w-md mx-auto"
+            className="flex flex-col px-5 py-6 max-w-md mx-auto"
           >
-            {NAV_ITEMS.map((item) => {
+            <div className="grid grid-cols-2 gap-3 pb-6 border-b border-white/12">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onHireClick();
+                }}
+                className="inline-flex min-h-[46px] items-center justify-center rounded-md bg-electric-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+              >
+                Hire Talent
+              </button>
+
+              <a
+                href="#/contact"
+                onClick={(e) => handleNavClick(e, 'contact')}
+                className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/28 bg-white/6 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
+              >
+                Contact Us
+              </a>
+            </div>
+
+            {[
+              ...NAV_ITEMS,
+              { label: 'Careers & Job Opportunities', href: '#/careers', id: 'careers' },
+            ].map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
                   key={item.id}
-                  href={
-                    item.id === 'about'
-                      ? '#/about'
-                      : item.id === 'industries'
-                        ? '#/industries'
-                        : item.id === 'recruitment-services'
-                          ? '#/services'
-                          : item.id === 'our-technology'
-                            ? '#/ta360'
-                            : item.id === 'contact'
-                              ? '#/contact'
-                              : item.href
-                  }
+                  href={item.href}
                   onClick={(e) => handleNavClick(e, item.id)}
                   className={`flex items-center justify-between min-h-[48px] py-3 border-b border-white/10 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 rounded-sm ${
                     isActive ? 'text-electric-400' : 'text-slate-100 hover:text-white'
@@ -185,17 +197,6 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
                 </a>
               );
             })}
-
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onHireClick();
-              }}
-              className="mt-8 inline-flex min-h-[46px] w-full items-center justify-center rounded-md bg-electric-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-            >
-              Hire Talent
-            </button>
           </nav>
         </div>
       )}

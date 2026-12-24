@@ -18,6 +18,7 @@ import {
   TA360_PAGE_CONTENT,
   type Ta360FeatureIconKey,
 } from '../data/ta360PageData';
+import { ExpandableSection } from '../components/ExpandableSection';
 import { Ta360DashboardMockup } from '../components/Ta360DashboardMockup';
 
 const FEATURE_ICON_MAP: Record<Ta360FeatureIconKey, LucideIcon> = {
@@ -51,7 +52,7 @@ export function Ta360Page({
   return (
     <div className="pt-[72px]">
       {/* 1. Product Hero Section */}
-      <section className="relative overflow-hidden bg-navy-950 ta360-grid-bg text-white py-16 sm:py-20 lg:py-24">
+      <section className="relative overflow-hidden bg-navy-950 ta360-grid-bg text-white py-12 sm:py-16 lg:py-20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 right-0 h-[560px] w-[560px] rounded-full bg-electric-600/20 blur-3xl"
@@ -64,7 +65,7 @@ export function Ta360Page({
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs text-slate-300 mb-8"
+            className="flex items-center gap-2 text-xs text-slate-300 mb-5 sm:mb-6"
           >
             <button
               type="button"
@@ -79,11 +80,11 @@ export function Ta360Page({
             </span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Hero Copy */}
             <div className="lg:col-span-5">
               {/* Product Brand Lockup */}
-              <div className="inline-flex items-center gap-3 mb-5">
+              <div className="inline-flex items-center gap-3 mb-4">
                 <img
                   src="/assets/aistudio/credence_ta360_mark_blue.png"
                   alt="Credence TA360 logo"
@@ -96,23 +97,23 @@ export function Ta360Page({
                 </span>
               </div>
 
-              <p className="text-xs font-medium text-blue-300/95 mb-4">
+              <p className="text-xs font-medium text-blue-300/95 mb-3">
                 {TA360_PAGE_CONTENT.category}
               </p>
 
-              <h1 className="font-display headline-balance text-[clamp(2.15rem,4.2vw,3.5rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
+              <h1 className="font-display headline-balance text-[clamp(2rem,4vw,3.35rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
                 {TA360_PAGE_CONTENT.heroHeadline}
               </h1>
 
-              <p className="mt-5 text-base leading-[1.68] text-slate-200/95 max-w-xl">
+              <p className="mt-4 text-[15px] sm:text-base leading-[1.65] text-slate-200/95 max-w-xl">
                 {TA360_PAGE_CONTENT.heroDescription}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
                   onClick={() => scrollToSection('ta360-overview')}
-                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                  className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
                 >
                   Explore TA360
                   <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -121,7 +122,7 @@ export function Ta360Page({
                 <button
                   type="button"
                   onClick={onNavigateContact}
-                  className="inline-flex items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
                 >
                   Contact Us
                 </button>
@@ -139,33 +140,33 @@ export function Ta360Page({
       {/* 2. Product Overview */}
       <section
         id="ta360-overview"
-        className="scroll-mt-[72px] bg-white py-20 sm:py-24 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-white py-12 sm:py-16 lg:py-20 border-b border-slate-200/80"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           <div className="max-w-3xl">
             <p className="text-[13px] font-medium text-electric-600">
               Product Overview
             </p>
-            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.75rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+            <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
               {TA360_PAGE_CONTENT.overviewHeadline}
             </h2>
-            <p className="mt-5 text-base sm:text-[17px] leading-[1.7] text-ink-600">
+            <p className="mt-4 text-[15px] sm:text-[17px] leading-[1.68] text-ink-600">
               {TA360_PAGE_CONTENT.overviewDescription}
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-b border-slate-200 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-b border-slate-200 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
             {[
               { label: '01', title: 'Recruitment Requirements' },
               { label: '02', title: 'Recruiter Management' },
               { label: '03', title: 'Daily Hiring Activities' },
               { label: '04', title: 'Performance Monitoring' },
             ].map((item) => (
-              <div key={item.label} className="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+              <div key={item.label} className="py-5 sm:px-6 sm:first:pl-0 sm:last:pr-0">
                 <span className="font-display text-xs font-bold text-electric-600 tabular-nums">
                   {item.label}
                 </span>
-                <p className="mt-1.5 font-display text-base font-semibold text-navy-900">
+                <p className="mt-1 font-display text-base font-semibold text-navy-900">
                   {item.title}
                 </p>
               </div>
@@ -177,15 +178,15 @@ export function Ta360Page({
       {/* 3. Core Product Features — 8 Uniform Cards */}
       <section
         id="ta360-features"
-        className="scroll-mt-[72px] bg-surface-50 py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-surface-50 py-12 sm:py-16 lg:py-20 border-b border-slate-200/80"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-slate-200">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-8 sm:pb-10 border-b border-slate-200">
             <div className="max-w-2xl">
               <p className="text-[13px] font-medium text-electric-600">
                 Core Capabilities
               </p>
-              <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+              <h2 className="mt-2 font-display headline-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
                 Core Product Features
               </h2>
             </div>
@@ -195,16 +196,16 @@ export function Ta360Page({
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 items-stretch">
             {TA360_CORE_FEATURES.map((feature) => {
               const Icon = FEATURE_ICON_MAP[feature.icon];
               return (
                 <article
                   key={feature.id}
-                  className="group flex h-full flex-col rounded-xl border border-slate-200/90 bg-white p-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
+                  className="group flex h-full flex-col rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
                       <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                     </div>
                     <span className="font-display text-xs font-semibold text-ink-500 tabular-nums pt-1">
@@ -212,10 +213,10 @@ export function Ta360Page({
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-display text-[17px] font-semibold text-navy-900 leading-snug">
+                  <h3 className="mt-4 font-display text-[17px] font-semibold text-navy-900 leading-snug">
                     {feature.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-[1.65] text-ink-600">
+                  <p className="mt-2 text-sm leading-[1.6] text-ink-600">
                     {feature.description}
                   </p>
                 </article>
@@ -228,17 +229,17 @@ export function Ta360Page({
       {/* 4. Interactive Dashboard Showcase */}
       <section
         id="ta360-showcase"
-        className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-white py-12 sm:py-16 lg:py-20 border-b border-slate-200/80"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-2xl mb-12">
+          <div className="max-w-2xl mb-8 sm:mb-10">
             <p className="text-[13px] font-medium text-electric-600">
               Platform Interface Showcase
             </p>
-            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+            <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
               {TA360_PAGE_CONTENT.showcaseHeadline}
             </h2>
-            <p className="mt-4 text-base leading-[1.68] text-ink-600">
+            <p className="mt-3 text-[15px] sm:text-base leading-[1.65] text-ink-600">
               {TA360_PAGE_CONTENT.showcaseDescription}
             </p>
           </div>
@@ -252,85 +253,63 @@ export function Ta360Page({
         </div>
       </section>
 
-      {/* 5. Who Is It Designed For? */}
-      <section className="relative overflow-hidden bg-navy-950 ta360-grid-bg text-white py-20 sm:py-24 lg:py-28">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-electric-400/40 to-transparent"
-        />
-        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5 lg:sticky lg:top-28">
-              <p className="text-[13px] font-medium text-blue-300/95">
-                Built For Hiring Teams
-              </p>
-              <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-white">
-                {TA360_PAGE_CONTENT.audienceHeadline}
-              </h2>
-              <p className="mt-4 text-base leading-[1.7] text-slate-300 max-w-md">
-                {TA360_PAGE_CONTENT.audienceDescription}
-              </p>
-            </div>
-
-            <div className="lg:col-span-7 divide-y divide-white/12 border-t border-b border-white/12">
+      {/* 5. Secondary Target Teams & Operational Benefits (Expandable Disclosures) */}
+      <section className="bg-surface-50 py-12 sm:py-16">
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10 space-y-4">
+          <ExpandableSection
+            title={TA360_PAGE_CONTENT.audienceHeadline}
+            subtitle="Internal HR & TA Teams · Recruitment Agencies · Hiring Managers · TA Leaders · Business Leadership"
+          >
+            <div className="divide-y divide-slate-200">
               {TA360_AUDIENCES.map((item) => (
                 <div
                   key={item.number}
-                  className="grid grid-cols-1 sm:grid-cols-[3.5rem_1fr] gap-2 sm:gap-5 py-7"
+                  className="grid grid-cols-1 sm:grid-cols-[3rem_1fr] gap-1.5 sm:gap-4 py-4"
                 >
-                  <span className="font-display text-sm font-bold text-blue-300 tabular-nums pt-0.5">
+                  <span className="font-display text-sm font-bold text-electric-600 tabular-nums pt-0.5">
                     {item.number}.
                   </span>
                   <div>
-                    <h3 className="font-display text-xl font-semibold text-white tracking-[-0.01em]">
+                    <h3 className="font-display text-base sm:text-lg font-semibold text-navy-900">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-[1.68] text-slate-300 max-w-xl">
+                    <p className="mt-1 text-sm leading-[1.62] text-ink-600">
                       {item.description}
                     </p>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </ExpandableSection>
+
+          <ExpandableSection
+            title={TA360_PAGE_CONTENT.benefitsHeadline}
+            subtitle="Centralised Visibility · Faster Coordination · Clear Recruiter Targets · Data-Driven Decisions"
+          >
+            <div className="mt-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+              {TA360_BENEFITS.map((benefit) => (
+                <div
+                  key={benefit.number}
+                  className="pt-4 border-t border-slate-200"
+                >
+                  <span className="font-display text-xs font-bold text-electric-600 tabular-nums">
+                    {benefit.number}.
+                  </span>
+                  <h3 className="mt-2 font-display text-base font-semibold text-navy-900 leading-snug">
+                    {benefit.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-[1.6] text-ink-600">
+                    {benefit.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </ExpandableSection>
         </div>
       </section>
 
-      {/* 6. Benefits */}
-      <section className="bg-white py-20 sm:py-24 lg:py-28">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-3xl pb-12 border-b border-slate-200">
-            <p className="text-[13px] font-medium text-electric-600">
-              Platform Benefits
-            </p>
-            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
-              {TA360_PAGE_CONTENT.benefitsHeadline}
-            </h2>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
-            {TA360_BENEFITS.map((benefit) => (
-              <div
-                key={benefit.number}
-                className="pt-6 border-t border-navy-900/20"
-              >
-                <span className="font-display text-sm font-bold text-electric-600 tabular-nums">
-                  {benefit.number}.
-                </span>
-                <h3 className="mt-3 font-display text-lg font-semibold text-navy-900 leading-snug">
-                  {benefit.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-[1.68] text-ink-600">
-                  {benefit.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Closing Call to Action */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-20 sm:py-24 lg:py-28 text-white">
+      {/* 6. Closing Call to Action */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-12 sm:py-16 lg:py-20 text-white">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-28 right-0 h-96 w-96 rounded-full bg-electric-500/18 blur-3xl"

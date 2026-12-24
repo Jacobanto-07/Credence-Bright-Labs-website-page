@@ -23,11 +23,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {
-  BUSINESS_SCALES,
   DETAILED_INDUSTRIES,
   INDUSTRIES_PAGE_CONTENT,
   INDUSTRY_FILTER_TABS,
-  SECTOR_PHOTO_HIGHLIGHTS,
   type IndustryFilterGroup,
   type IndustryIconKey,
 } from '../data/industriesPageData';
@@ -65,16 +63,22 @@ export function IndustriesPage({
   onHireClick,
 }: IndustriesPageProps) {
   const [activeFilter, setActiveFilter] = useState<IndustryFilterGroup>('all');
+  const [showAllIndustries, setShowAllIndustries] = useState(false);
 
   const filteredIndustries =
     activeFilter === 'all'
       ? DETAILED_INDUSTRIES
       : DETAILED_INDUSTRIES.filter((item) => item.filterGroup === activeFilter);
 
+  const displayedIndustries =
+    activeFilter === 'all' && !showAllIndustries
+      ? filteredIndustries.slice(0, 6)
+      : filteredIndustries;
+
   return (
     <div className="pt-[72px]">
       {/* Page Hero */}
-      <section className="relative overflow-hidden bg-navy-950 text-white py-20 sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-navy-950 text-white py-12 sm:py-16 lg:py-20">
         <div className="absolute inset-0">
           <SafeImage
             src={SITE_IMAGES.industriesHero}
@@ -98,7 +102,7 @@ export function IndustriesPage({
           {/* Clean Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs text-slate-300 mb-8"
+            className="flex items-center gap-2 text-xs text-slate-300 mb-5 sm:mb-6"
           >
             <button
               type="button"
@@ -117,22 +121,24 @@ export function IndustriesPage({
             <p className="text-[13px] font-medium tracking-wide text-blue-300/95">
               Multi-Sector Recruitment Practice
             </p>
-            <h1 className="mt-4 font-display headline-balance text-[clamp(2.25rem,4.5vw,3.75rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
+            <h1 className="mt-3 font-display headline-balance text-[clamp(2rem,4.3vw,3.5rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
               {INDUSTRIES_PAGE_CONTENT.headline}
             </h1>
-            <p className="mt-6 max-w-2xl text-base sm:text-[17px] leading-[1.7] text-slate-200/95">
+            <p className="mt-4 max-w-2xl text-[15px] sm:text-[17px] leading-[1.65] text-slate-200/95">
               {INDUSTRIES_PAGE_CONTENT.description}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  setActiveFilter('all');
+                  setShowAllIndustries(true);
                   document
                     .getElementById('all-industries')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-                className="group inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
               >
                 Explore All 18 Industries
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -142,92 +148,34 @@ export function IndustriesPage({
                 onClick={() =>
                   onHireClick('Recruitment & Talent Acquisition Consulting')
                 }
-                className="inline-flex items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
               >
-                Share Your Hiring Requirements
+                Hire Talent
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Editorial Sector Visual Showcase */}
-      <section className="bg-white py-16 sm:py-20 border-b border-slate-200/80">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10">
-            <div>
-              <p className="text-[13px] font-medium text-electric-600">
-                Cross-Sector Reach
-              </p>
-              <h2 className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] font-bold tracking-[-0.02em] text-navy-900">
-                Hiring Perspectives Across Key Industries
-              </h2>
-            </div>
-            <p className="text-sm text-ink-600 max-w-sm">
-              IT and non-IT recruitment capabilities tailored to real operational
-              contexts.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SECTOR_PHOTO_HIGHLIGHTS.map((spotlight) => (
-              <button
-                key={spotlight.industryName}
-                type="button"
-                onClick={() =>
-                  onHireClick(
-                    'Recruitment & Talent Acquisition Consulting',
-                    spotlight.industryName
-                  )
-                }
-                className="group relative overflow-hidden rounded-xl bg-navy-950 text-left aspect-[4/3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
-              >
-                <SafeImage
-                  src={spotlight.image}
-                  alt={spotlight.imageAlt}
-                  fallbackLabel={spotlight.industryName}
-                  className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-navy-950/92 via-navy-950/38 to-transparent"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                  <span className="text-xs font-medium text-blue-300/95">
-                    {spotlight.sectorLabel}
-                  </span>
-                  <h3 className="mt-1 font-display text-lg font-semibold text-white leading-snug">
-                    {spotlight.industryName}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-200/90 line-clamp-2">
-                    {spotlight.caption}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Complete 18 Industry Categories Directory */}
+      {/* Primary Section First: Complete 18 Industry Categories Directory */}
       <section
         id="all-industries"
-        className="scroll-mt-[72px] bg-surface-50 py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+        className="scroll-mt-[72px] bg-surface-50 py-12 sm:py-16 lg:py-20 border-b border-slate-200/80"
       >
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col gap-6 pb-10 border-b border-slate-200">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="flex flex-col gap-5 pb-8 border-b border-slate-200">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <p className="text-[13px] font-medium text-electric-600">
                   Industry Coverage
                 </p>
-                <h2 className="mt-2 font-display headline-balance text-[clamp(1.85rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+                <h2 className="mt-2 font-display headline-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
                   18 Core Industry Practices
                 </h2>
               </div>
               <p className="text-sm text-ink-500 tabular-nums whitespace-nowrap">
-                Showing {filteredIndustries.length} of {DETAILED_INDUSTRIES.length}{' '}
-                industries
+                Showing {displayedIndustries.length} of {filteredIndustries.length}{' '}
+                {activeFilter === 'all' ? 'total' : 'matching'} industries
               </p>
             </div>
 
@@ -259,9 +207,9 @@ export function IndustriesPage({
             </div>
           </div>
 
-          {/* Uniform 18-card responsive grid */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {filteredIndustries.map((industry) => {
+          {/* Responsive directory grid */}
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+            {displayedIndustries.map((industry) => {
               const Icon = INDUSTRY_ICON_MAP[industry.icon];
               return (
                 <article
@@ -311,54 +259,28 @@ export function IndustriesPage({
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* From Startups to Enterprises */}
-      <section className="bg-white py-20 sm:py-24 lg:py-28">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="max-w-2xl pb-12 border-b border-slate-200">
-            <p className="text-[13px] font-medium text-electric-600">
-              Built for Every Stage
-            </p>
-            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.75rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
-              {INDUSTRIES_PAGE_CONTENT.businessScaleHeadline}
-            </h2>
-            <p className="mt-4 text-base leading-[1.7] text-ink-600">
-              {INDUSTRIES_PAGE_CONTENT.businessScaleDescription}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 border-b border-slate-200">
-            {BUSINESS_SCALES.map((tier) => (
-              <div
-                key={tier.number}
-                className="py-10 lg:px-8 lg:first:pl-0 lg:last:pr-0 flex flex-col"
+          {activeFilter === 'all' && filteredIndustries.length > 6 && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                aria-expanded={showAllIndustries}
+                onClick={() => setShowAllIndustries((prev) => !prev)}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md border border-navy-900/20 bg-white px-6 py-3 text-sm font-semibold text-navy-900 transition-colors duration-150 hover:border-navy-900 hover:bg-navy-900 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600"
               >
-                <span className="font-display text-sm font-bold text-electric-600 tabular-nums">
-                  {tier.number}.
-                </span>
-                <h3 className="mt-3 font-display text-xl font-semibold text-navy-900 tracking-[-0.015em]">
-                  {tier.title}
-                </h3>
-                <p className="mt-3 text-sm leading-[1.7] text-ink-600">
-                  {tier.description}
-                </p>
-                <ul className="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-sm text-navy-900/90">
-                  {tier.focusAreas.map((focus) => (
-                    <li key={focus} className="leading-relaxed">
-                      {focus}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+                {showAllIndustries
+                  ? 'Show Featured 6 Industries'
+                  : `View All ${filteredIndustries.length} Industries (${
+                      filteredIndustries.length - 6
+                    } More)`}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Closing CTA */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-20 sm:py-24 lg:py-28 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-12 sm:py-16 lg:py-20 text-white">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-28 right-0 h-96 w-96 rounded-full bg-electric-500/18 blur-3xl"

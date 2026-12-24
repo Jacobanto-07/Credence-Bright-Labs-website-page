@@ -43,22 +43,22 @@ export const SERVICES_PAGE_CONTENT = {
   heading: 'Recruitment & Talent Acquisition Services',
   heroHeadline: 'Recruitment Solutions Built Around Your Business.',
   heroDescription:
-    'From individual specialist positions to large-scale workforce requirements, Credence Bright Labs delivers comprehensive recruitment solutions across IT and non-IT industries.',
+    'Engagement models ranging from retained executive search and permanent staffing to project resourcing and structured hiring process advisory.',
   itHeadline: 'IT Recruitment Capabilities',
   itDescription:
-    'Dedicated technical sourcing and structured screening across software engineering, cloud platforms, data systems, security, and digital product teams.',
+    'Technical sourcing and screening across application development, cloud infrastructure, data platforms, security, and product management.',
   nonItHeadline: 'Non-IT Recruitment Capabilities',
   nonItDescription:
-    'Cross-functional hiring expertise supporting commercial growth, corporate governance, plant operations, supply chain continuity, and executive leadership.',
-  processHeadline: 'Our Hiring Approach',
+    'Cross-functional hiring supporting commercial expansion, corporate governance, plant operations, supply chain continuity, and executive leadership.',
+  processHeadline: 'Six-Step Delivery Process',
   processDescription:
-    'A disciplined, transparent six-step recruitment process designed to align hiring teams, protect candidate experience, and deliver dependable outcomes.',
-  whoHeadline: 'Who We Work With',
+    'Every mandate follows a transparent six-stage workflow from initial role calibration through post-joining check-ins.',
+  whoHeadline: 'Client Engagement by Business Stage',
   whoDescription:
-    'Flexible recruitment consulting models tailored to the hiring structure, urgency, and organisational maturity of every business.',
-  closingHeadline: 'Your Next Great Hire Starts Here.',
+    'Delivery scope adapts to your internal HR capacity, hiring volume, and organisational maturity.',
+  closingHeadline: 'Ready to Scope a Requirement?',
   closingDescription:
-    'Share your hiring requirements with our team and let us help you find the right people.',
+    'Share role specifications, location preferences, and hiring timelines using our structured employer brief.',
   closingCta: 'Submit Hiring Requirements',
 } as const;
 

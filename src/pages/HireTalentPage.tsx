@@ -23,7 +23,7 @@ export function HireTalentPage({
   return (
     <div className="pt-[72px]">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-navy-950 text-white py-16 sm:py-20 lg:py-24">
+      <section className="relative overflow-hidden bg-navy-950 text-white py-10 sm:py-14 lg:py-18">
         <div className="absolute inset-0">
           <SafeImage
             src={SITE_IMAGES.consulting}
@@ -42,7 +42,7 @@ export function HireTalentPage({
         <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs text-slate-300 mb-8"
+            className="flex items-center gap-2 text-xs text-slate-300 mb-5 sm:mb-6"
           >
             <button
               type="button"
@@ -61,10 +61,10 @@ export function HireTalentPage({
             <p className="text-[13px] font-medium tracking-wide text-blue-300/95">
               Employer Hiring Enquiry
             </p>
-            <h1 className="mt-4 font-display headline-balance text-[clamp(2.25rem,4.5vw,3.6rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
+            <h1 className="mt-3 font-display headline-balance text-[clamp(2rem,4.3vw,3.4rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
               Let&apos;s Build Your Team.
             </h1>
-            <p className="mt-5 max-w-2xl text-base sm:text-[17px] leading-[1.7] text-slate-200/95">
+            <p className="mt-4 max-w-2xl text-[15px] sm:text-[17px] leading-[1.65] text-slate-200/95">
               Tell us what your organisation is looking for. Our recruitment
               team will connect with you to understand your hiring requirements.
             </p>
@@ -73,9 +73,9 @@ export function HireTalentPage({
       </section>
 
       {/* Main Form & Guidance Split */}
-      <section className="bg-white py-16 sm:py-20 lg:py-24">
+      <section className="bg-white py-10 sm:py-14 lg:py-18">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-8">
               <EmployerEnquiryForm initialIndustry={initialIndustry} />
             </div>

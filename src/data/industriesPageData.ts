@@ -40,34 +40,15 @@ export interface DetailedIndustry {
   imageAlt?: string;
 }
 
-export interface SectorHighlight {
-  industryName: string;
-  sectorLabel: string;
-  image: string;
-  imageAlt: string;
-  caption: string;
-}
-
-export interface BusinessScaleItem {
-  number: string;
-  title: string;
-  description: string;
-  focusAreas: string[];
-}
-
 export const INDUSTRIES_PAGE_CONTENT = {
   heading: 'Industries We Serve',
-  headline: 'Recruiting Talent Across Every Industry.',
+  headline: '18 Industry Practices.',
   description:
-    'Every industry has unique hiring challenges. At Credence Bright Labs, we understand diverse business requirements and connect organisations with the right professionals across industries, functions and experience levels.',
-  businessScaleHeadline:
-    'From Startups to Enterprises, We Hire for Every Business.',
-  businessScaleDescription:
-    "Whether you're building your first team, expanding operations or strengthening leadership, our recruitment capabilities adapt to your business needs.",
-  closingCtaHeadline: 'Looking for the Right Talent in Your Industry?',
+    'Sector-focused talent acquisition informed by each industry’s technical benchmarks, commercial cycles, and regulatory environment.',
+  closingCtaHeadline: 'Hiring Within a Specific Sector?',
   closingCtaDescription:
-    'Tell us about your hiring requirements. Our recruitment team is ready to help.',
-  closingCtaButton: 'Share Your Hiring Requirements',
+    'Select your industry in our employer brief or review our recruitment service models.',
+  closingCtaButton: 'Submit Sector Requirement',
 } as const;
 
 export const INDUSTRY_FILTER_TABS: {
@@ -80,57 +61,6 @@ export const INDUSTRY_FILTER_TABS: {
   { id: 'industrial', label: 'Industrial & Logistics' },
   { id: 'finance', label: 'Finance & Corporate' },
   { id: 'services', label: 'Health, Infra & Services' },
-];
-
-export const SECTOR_PHOTO_HIGHLIGHTS: SectorHighlight[] = [
-  {
-    industryName: 'D2C & Consumer Brands',
-    sectorLabel: 'Consumer & Retail',
-    image: SITE_IMAGES.industryConsumerD2c,
-    imageAlt:
-      'Consumer brand and D2C product specialists reviewing unbranded packaging concepts in a bright modern studio',
-    caption: 'Brand strategy, digital growth, category management, and product operations.',
-  },
-  {
-    industryName: 'Engineering & Automotive',
-    sectorLabel: 'Industrial & Engineering',
-    image: SITE_IMAGES.industryAutomotive,
-    imageAlt:
-      'Automotive and mechanical engineering professionals inspecting a precision aluminum chassis inside a modern R&D studio',
-    caption: 'R&D engineering, vehicle systems, quality assurance, and plant leadership.',
-  },
-  {
-    industryName: 'Logistics & Supply Chain',
-    sectorLabel: 'Supply Chain & Operations',
-    image: SITE_IMAGES.industryLogistics,
-    imageAlt:
-      'Supply chain and logistics managers collaborating with tablets inside a modern automated distribution facility',
-    caption: 'Demand planning, fleet operations, procurement, and distribution leadership.',
-  },
-  {
-    industryName: 'Healthcare & Pharmaceuticals',
-    sectorLabel: 'Health & Life Sciences',
-    image: SITE_IMAGES.industryHealthcare,
-    imageAlt:
-      'Healthcare and pharmaceutical leaders conferring inside a luminous contemporary life sciences facility',
-    caption: 'Clinical operations, regulatory compliance, medical affairs, and administration.',
-  },
-  {
-    industryName: 'Real Estate & Construction',
-    sectorLabel: 'Property & Development',
-    image: SITE_IMAGES.industryRealEstate,
-    imageAlt:
-      'Real estate and construction executives reviewing architectural blueprints in a high-rise glass conference room',
-    caption: 'Project management, civil engineering, commercial leasing, and development.',
-  },
-  {
-    industryName: 'Renewable Energy & Infrastructure',
-    sectorLabel: 'Energy & Infrastructure',
-    image: SITE_IMAGES.industryRenewable,
-    imageAlt:
-      'Renewable energy engineers walking beside a modern control building with wind turbines and solar arrays',
-    caption: 'Grid integration, solar and wind project delivery, HSE, and asset operations.',
-  },
 ];
 
 export const DETAILED_INDUSTRIES: DetailedIndustry[] = [
@@ -322,41 +252,5 @@ export const DETAILED_INDUSTRIES: DetailedIndustry[] = [
       'Supporting solar, wind, power transmission, and public infrastructure initiatives with engineering, project execution, safety, and operations professionals.',
     icon: 'sun',
     image: SITE_IMAGES.industryRenewable,
-  },
-];
-
-export const BUSINESS_SCALES: BusinessScaleItem[] = [
-  {
-    number: '01',
-    title: 'Startups & Emerging Businesses',
-    description:
-      'Founding hires and versatile specialists who can build processes from the ground up while adapting to rapid commercial evolution.',
-    focusAreas: [
-      'Early leadership & founding team mandates',
-      'Cross-functional product, tech & growth roles',
-      'Flexible recruitment aligned with hiring stages',
-    ],
-  },
-  {
-    number: '02',
-    title: 'Growing & Mid-Sized Companies',
-    description:
-      'Structured hiring support for organisations expanding into new markets, strengthening middle management, and formalising specialist functions.',
-    focusAreas: [
-      'Department heads & functional specialists',
-      'Multi-role expansion across IT & non-IT teams',
-      'Consistent pipeline coordination via Credence TA360',
-    ],
-  },
-  {
-    number: '03',
-    title: 'Large Enterprises',
-    description:
-      'Disciplined, process-oriented recruitment partnerships supporting multi-location requirements, specialised domains, and senior leadership appointments.',
-    focusAreas: [
-      'Executive & niche domain talent search',
-      'High-accountability governance across stakeholders',
-      'Scalable IT, corporate & industrial hiring support',
-    ],
   },
 ];

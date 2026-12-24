@@ -305,6 +305,7 @@ export default function App() {
               onHireClick={() => navigateTo('hire-talent')}
               onNavigateServices={() => navigateTo('recruitment-services')}
               onNavigateTa360={() => navigateTo('our-technology')}
+              onNavigateContact={() => navigateTo('contact')}
             />
 
             <VerticalsSection
@@ -325,6 +326,7 @@ export default function App() {
             <ClosingCtaSection
               onDiscussClick={() => navigateTo('hire-talent')}
               onNavigateTa360={() => navigateTo('our-technology')}
+              onNavigateContact={() => navigateTo('contact')}
             />
           </>
         ) : (
@@ -344,7 +346,6 @@ export default function App() {
                 onNavigateServices={() => navigateTo('recruitment-services')}
                 onNavigateTa360={() => navigateTo('our-technology')}
                 onNavigateContact={() => navigateTo('contact')}
-                onHireClick={handleEnquiryAction}
               />
             ) : currentPage === 'industries' ? (
               <IndustriesPage

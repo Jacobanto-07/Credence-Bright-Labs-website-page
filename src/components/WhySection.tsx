@@ -4,27 +4,21 @@ export function WhySection() {
   return (
     <section
       id="about"
-      className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-[72px] bg-white py-12 sm:py-16 lg:py-22"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           {/* Left Editorial Anchor */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
             <p className="text-[13px] font-medium text-electric-600">
-              Why Credence Bright Labs
+              How We Work
             </p>
-            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.75rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
-              Strategic Hiring Backed by Process and Technology.
+            <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3.1vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+              Built Around Role Clarity and Execution Discipline.
             </h2>
-            <p className="mt-5 text-base leading-[1.7] text-ink-600 max-w-md">
-              We partner with startups, growing businesses, and established
-              organisations to bring clarity, domain discipline, and dependable
-              execution to every hiring requirement.
-            </p>
-            <p className="mt-6 pt-6 border-t border-slate-200 text-sm text-ink-500 leading-relaxed max-w-md">
-              Two aligned verticals — hands-on recruitment consulting and our
-              proprietary Credence TA360 platform — working together to support
-              both talent leaders and hiring managers.
+            <p className="mt-4 text-[15px] sm:text-base leading-[1.68] text-ink-600 max-w-md">
+              Consistent screening, market-aligned briefs, and structured
+              tracking from initial intake to joining.
             </p>
           </div>
 
@@ -33,16 +27,16 @@ export function WhySection() {
             {WHY_PILLARS.map((pillar) => (
               <div
                 key={pillar.number}
-                className="grid grid-cols-1 sm:grid-cols-[4rem_1fr] gap-3 sm:gap-6 py-8 sm:py-10"
+                className="grid grid-cols-1 sm:grid-cols-[3.5rem_1fr] gap-2 sm:gap-5 py-5 sm:py-7"
               >
                 <span className="font-display text-lg font-bold text-electric-600 tabular-nums">
                   {pillar.number}.
                 </span>
                 <div>
-                  <h3 className="font-display text-xl sm:text-[22px] font-semibold tracking-[-0.015em] text-navy-900">
+                  <h3 className="font-display text-lg sm:text-xl font-semibold tracking-[-0.015em] text-navy-900">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-[1.7] text-ink-600 max-w-xl">
+                  <p className="mt-2 text-[14px] sm:text-[15px] leading-[1.65] text-ink-600 max-w-xl">
                     {pillar.description}
                   </p>
                 </div>

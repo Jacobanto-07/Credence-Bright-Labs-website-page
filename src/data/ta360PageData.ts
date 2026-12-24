@@ -63,23 +63,23 @@ export interface SampleMisPeriodRow {
 
 export const TA360_PAGE_CONTENT = {
   brandName: 'CREDENCE TA360',
-  category: 'Recruitment Management System · Talent Acquisition Platform',
+  category: 'Recruitment Management System · SaaS Platform',
   heroHeadline: 'Take Control of Your Recruitment Operations.',
   heroDescription:
-    'An intelligent recruitment management platform designed to simplify hiring workflows, empower recruiters and provide better visibility into recruitment activities and team performance.',
-  overviewHeadline: 'Everything You Need to Manage Recruitment.',
+    'Manage open requirements, coordinate recruiter activity, and review team performance from a single web workspace.',
+  overviewHeadline: 'Four Operational Pillars',
   overviewDescription:
-    'Credence TA360 brings recruitment requirements, recruiter management, daily hiring activities and performance monitoring into one organised platform.',
+    'Credence TA360 connects daily sourcing work with leadership reporting without relying on disconnected spreadsheets.',
   showcaseHeadline: 'Inside Credence TA360',
   showcaseDescription:
-    'Explore how requirements, recruiter teams, daily activity tracking, targets, and MIS reporting come together in a structured workspace. All figures and records below are fictional sample demonstration data.',
-  audienceHeadline: 'Who Is Credence TA360 Designed For?',
+    'Switch through the workspace tabs below to preview requirement tracking, team targets, activity logs, and MIS views using fictional sample data.',
+  audienceHeadline: 'Who Uses Credence TA360',
   audienceDescription:
-    'Purpose-built for recruitment teams that need structured workflows, daily accountability, and clear administrative control.',
-  benefitsHeadline: 'Smarter Recruitment. Better Visibility. Organised Operations.',
-  closingHeadline: 'Ready to Experience Credence TA360?',
+    'Designed for recruitment teams requiring structured workflows, daily accountability, and clear administrative controls.',
+  benefitsHeadline: 'Operational Outcomes',
+  closingHeadline: 'Schedule a Product Walkthrough',
   closingDescription:
-    'Discover a smarter way to organise your recruitment operations.',
+    'See how Credence TA360 fits your team structure, reporting cadence, and recruiter workflows.',
   closingPrimaryCta: 'Request a Product Demonstration',
   closingSecondaryCta: 'Contact Our Team',
 } as const;
@@ -90,7 +90,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'requirement-management',
     title: 'Requirement Management',
     description:
-      'Manage recruitment requirements and maintain structured hiring information.',
+      'Manage job requisitions, role criteria, and priority status in structured records.',
     icon: 'clipboard-list',
   },
   {
@@ -98,7 +98,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'recruiter-management',
     title: 'Recruiter Management',
     description:
-      'Organise recruiter accounts, access and responsibilities.',
+      'Organise recruiter accounts, team assignments, and role ownership.',
     icon: 'users',
   },
   {
@@ -106,7 +106,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'candidate-tracking',
     title: 'Candidate Tracking',
     description:
-      'Maintain candidate submissions and recruitment records.',
+      'Track candidate submissions, evaluation stages, and shortlist history per mandate.',
     icon: 'user-check',
   },
   {
@@ -114,7 +114,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'daily-recruitment-tracker',
     title: 'Daily Recruitment Tracker',
     description:
-      'Record and monitor daily recruitment activities.',
+      'Log daily sourcing, screening, and submission actions as work progresses.',
     icon: 'activity',
   },
   {
@@ -122,7 +122,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'recruiter-target-management',
     title: 'Recruiter Target Management',
     description:
-      'Define and monitor daily recruitment targets.',
+      'Set daily sourcing and submission targets alongside real-time completion status.',
     icon: 'target',
   },
   {
@@ -130,7 +130,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'weekly-monthly-mis',
     title: 'Weekly & Monthly MIS',
     description:
-      'Review recruitment activity and performance through reporting views.',
+      'Compile structured activity and conversion summaries across weekly and monthly cycles.',
     icon: 'bar-chart',
   },
   {
@@ -138,7 +138,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'team-performance-monitoring',
     title: 'Team Performance Monitoring',
     description:
-      'Understand recruiter productivity and identify performance gaps.',
+      'Compare recruiter output against goals to spot bottlenecks early.',
     icon: 'gauge',
   },
   {
@@ -146,7 +146,7 @@ export const TA360_CORE_FEATURES: Ta360Feature[] = [
     id: 'role-based-access',
     title: 'Role-Based Access',
     description:
-      'Separate administrative and recruiter access according to assigned roles.',
+      'Control workspace permissions across administrators, managers, and recruiters.',
     icon: 'shield-check',
   },
 ];
@@ -156,70 +156,70 @@ export const TA360_AUDIENCES: Ta360AudienceItem[] = [
     number: '01',
     title: 'Recruitment Consultancies',
     description:
-      'Coordinate multi-mandate requirements, track daily submissions across recruiters, and review team output in one organised workspace.',
+      'Manage multi-client mandates and monitor daily recruiter submissions in one place.',
   },
   {
     number: '02',
     title: 'Corporate Talent Acquisition Teams',
     description:
-      'Standardise internal hiring records, maintain clear recruiter assignments, and generate consistent weekly and monthly MIS reporting.',
+      'Keep internal requisitions, recruiter workloads, and stakeholder MIS reports consistent.',
   },
   {
     number: '03',
     title: 'Recruitment Managers',
     description:
-      'Monitor daily recruitment targets, follow active requirement coverage, and identify productivity gaps across assigned teams.',
+      'Review daily target attainment and requirement coverage without manual status chasing.',
   },
   {
     number: '04',
     title: 'Staffing Companies',
     description:
-      'Manage recruiter workloads, keep candidate submission records structured, and maintain role-based access as teams scale.',
+      'Scale candidate submission tracking and permission controls across expanding delivery teams.',
   },
   {
     number: '05',
     title: 'Growing Businesses',
     description:
-      'Replace fragmented spreadsheets with a clear, structured recruitment management system built around everyday hiring operations.',
+      'Move away from scattered spreadsheets into a repeatable hiring administration system.',
   },
 ];
 
 export const TA360_BENEFITS: Ta360BenefitItem[] = [
   {
     number: '01',
-    title: 'Centralised recruitment information.',
+    title: 'Fewer Manual Status Updates',
     description:
-      'Keep requirements, candidate submission records, and recruiter assignments organised inside a single reliable system.',
+      'Because activity is logged directly against open requirements, managers check live status instead of assembling spreadsheet updates.',
   },
   {
     number: '02',
-    title: 'Structured recruiter activity tracking.',
+    title: 'Clear Daily Accountability',
     description:
-      'Log and review daily recruitment activities consistently so managers always have clear operational context.',
+      'Recruiters see exact daily goals and active mandates, keeping sourcing cadence steady throughout the week.',
   },
   {
     number: '03',
-    title: 'Better visibility into daily targets.',
+    title: 'Audit-Ready Candidate History',
     description:
-      'Define daily expectations per recruiter and track completion progress clearly throughout each working cycle.',
+      'Every submission and screening transition remains linked to its requirement for quick handover across team members.',
   },
   {
     number: '04',
-    title: 'Organised recruitment workflows.',
+    title: 'Faster Leadership Reviews',
     description:
-      'Move requirements and candidate records forward smoothly with consistent structure across every open mandate.',
+      'Pre-structured weekly and monthly MIS views replace manual spreadsheet consolidation before review meetings.',
   },
   {
     number: '05',
-    title: 'Performance reporting.',
+    title: 'Balanced Workload Allocation',
     description:
-      'Evaluate activity trends and team output using structured weekly and monthly MIS reporting views.',
+      'Visibility into active requirements per recruiter helps leads redistribute priority roles before backlogs form.',
   },
   {
     number: '06',
-    title: 'Role-based administration.',
+    title: 'Controlled Data Scope',
     description:
-      'Assign distinct administrative and recruiter views so every team member accesses only what matches their responsibility.',
+      'Role-based views ensure recruiters focus on assigned work while administrators oversee team-wide operations.',
   },
 ];
 

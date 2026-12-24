@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronRight } from 'lucide-react';
-import { CONTACT_PLACEHOLDERS } from '../data/contactPageData';
+import { COMPANY_CONTACT } from '../data/contactPageData';
 import { SITE_BRAND } from '../data/siteContent';
 
 export type LegalDocType = 'privacy' | 'terms' | 'cookies';
@@ -8,6 +8,7 @@ interface LegalSection {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  showContactLinks?: boolean;
 }
 
 interface LegalDocumentContent {
@@ -52,9 +53,9 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
       {
         heading: '4. Your Rights & Contact',
         paragraphs: [
-          'You may request access, correction, or deletion of personal information held by our team once live data processing is enabled.',
-          `For privacy questions, please reach out through our official corporate contact channel once finalized: ${CONTACT_PLACEHOLDERS.email}`,
+          'You may request access, correction, or deletion of personal information held by our team once live data processing is enabled. Reach our team directly for privacy inquiries:',
         ],
+        showContactLinks: true,
       },
     ],
   },
@@ -127,8 +128,9 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
       {
         heading: '4. Questions',
         paragraphs: [
-          `If you have questions about how this website handles cookies or browser storage, please contact our team using the Contact Us page or ${CONTACT_PLACEHOLDERS.email}.`,
+          'If you have questions about how this website handles cookies or browser storage, please reach us via the Contact Us page or directly below:',
         ],
+        showContactLinks: true,
       },
     ],
   },
@@ -213,6 +215,27 @@ export function LegalPage({
                         <li key={bullet}>{bullet}</li>
                       ))}
                     </ul>
+                  )}
+                  {section.showContactLinks && (
+                    <p className="text-sm sm:text-[15px] leading-[1.75] text-ink-600">
+                      Email:{' '}
+                      <a
+                        href={COMPANY_CONTACT.emailHref}
+                        className="font-medium text-electric-600 hover:underline underline-offset-4"
+                      >
+                        {COMPANY_CONTACT.email}
+                      </a>
+                      {' · '}
+                      Phone:{' '}
+                      <a
+                        href={COMPANY_CONTACT.phoneHref}
+                        className="font-medium text-electric-600 hover:underline underline-offset-4 tabular-nums"
+                      >
+                        {COMPANY_CONTACT.phone}
+                      </a>
+                      {' · '}
+                      Office: {COMPANY_CONTACT.address}
+                    </p>
                   )}
                 </section>
               ))}
