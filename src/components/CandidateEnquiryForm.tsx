@@ -653,7 +653,7 @@ export function CandidateEnquiryForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
           >
             {isSubmitting ? 'Uploading Profile…' : 'Submit Profile'}
           </button>
@@ -663,14 +663,14 @@ export function CandidateEnquiryForm({
               type="button"
               disabled
               aria-disabled="true"
-              className="inline-flex items-center justify-center rounded-md bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed whitespace-nowrap shrink-0"
             >
               Submit Profile (Pending Backend)
             </button>
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
             >
               Validate Profile
             </button>
@@ -680,7 +680,7 @@ export function CandidateEnquiryForm({
         <button
           type="button"
           onClick={handleReset}
-          className="px-3 py-2 text-sm font-medium text-ink-600 hover:text-navy-900 transition-colors cursor-pointer"
+          className="min-h-[44px] px-3 py-2 text-sm font-medium text-ink-600 hover:text-navy-900 transition-colors cursor-pointer"
         >
           Clear Form
         </button>

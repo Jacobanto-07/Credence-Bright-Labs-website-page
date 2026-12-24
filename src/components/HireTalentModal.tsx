@@ -146,7 +146,7 @@ export function HireTalentModal({
             type="button"
             onClick={onClose}
             aria-label="Close inquiry form"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-500 hover:bg-surface-100 hover:text-navy-900 transition-colors cursor-pointer shrink-0"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-500 hover:bg-surface-100 hover:text-navy-900 transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-electric-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -351,7 +351,7 @@ export function HireTalentModal({
                 </p>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center rounded-md bg-electric-600 px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 hover:bg-electric-500 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-electric-600 px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 hover:bg-electric-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
                 >
                   Prepare Hiring Brief
                 </button>

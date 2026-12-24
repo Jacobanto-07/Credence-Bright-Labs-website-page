@@ -23,13 +23,30 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
   }, []);
 
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
+    if (!mobileMenuOpen) {
       document.body.style.overflow = '';
+      return;
     }
+
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
     };
   }, [mobileMenuOpen]);
 
@@ -44,8 +61,8 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
       <header
         className={`fixed top-0 inset-x-0 z-50 h-[72px] transition-colors duration-200 ${
           scrolled || mobileMenuOpen
-            ? 'bg-navy-950/95 backdrop-blur-md border-b border-white/10'
-            : 'bg-navy-950/75 backdrop-blur-sm border-b border-white/5'
+            ? 'bg-navy-950/95 backdrop-blur-md border-b border-white/10 shadow-[0_6px_24px_rgba(6,15,32,0.22)]'
+            : 'bg-navy-950/80 backdrop-blur-sm border-b border-white/8'
         }`}
       >
         <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 xl:gap-8 px-5 sm:px-6 xl:px-10">
@@ -62,7 +79,7 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
           {/* Zone 2: Single-line navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-3.5 xl:gap-7"
+            className="hidden lg:flex items-center gap-4 xl:gap-7"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
@@ -83,7 +100,7 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
                               : item.href
                   }
                   onClick={(e) => handleNavClick(e, item.id)}
-                  className={`relative py-1 text-[12.5px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm ${
+                  className={`group relative py-1.5 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm ${
                     isActive
                       ? 'text-white'
                       : 'text-slate-300 hover:text-white'
@@ -93,7 +110,7 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
                   <span
                     aria-hidden="true"
                     className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-electric-400 transition-opacity duration-150 ${
-                      isActive ? 'opacity-100' : 'opacity-0'
+                      isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-45'
                     }`}
                   />
                 </a>
@@ -106,7 +123,7 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
             <button
               type="button"
               onClick={onHireClick}
-              className="hidden sm:inline-flex items-center justify-center rounded-md bg-electric-600 px-4 xl:px-5 py-2.5 text-[12.5px] xl:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+              className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-md bg-electric-600 px-4 xl:px-5 py-2 text-[13px] xl:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
             >
               Hire Talent
             </button>
@@ -154,11 +171,17 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
                               : item.href
                   }
                   onClick={(e) => handleNavClick(e, item.id)}
-                  className={`py-4 border-b border-white/10 text-base font-medium transition-colors ${
+                  className={`flex items-center justify-between min-h-[48px] py-3 border-b border-white/10 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 rounded-sm ${
                     isActive ? 'text-electric-400' : 'text-slate-100 hover:text-white'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-electric-400"
+                    />
+                  )}
                 </a>
               );
             })}
@@ -169,7 +192,7 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
                 setMobileMenuOpen(false);
                 onHireClick();
               }}
-              className="mt-8 inline-flex w-full items-center justify-center rounded-md bg-electric-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-electric-500 cursor-pointer"
+              className="mt-8 inline-flex min-h-[46px] w-full items-center justify-center rounded-md bg-electric-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
             >
               Hire Talent
             </button>

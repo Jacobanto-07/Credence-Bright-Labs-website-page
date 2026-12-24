@@ -23,6 +23,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 72px;
     overflow-x: clip;
     font-family: var(--font-sans);
     color: var(--color-ink-900);
@@ -33,6 +34,7 @@
 
   body {
     overflow-x: clip;
+    min-height: 100dvh;
   }
 
   h1,

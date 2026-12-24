@@ -50,15 +50,15 @@ export const SITE_BRAND = {
   verticals: {
     consulting: {
       label: 'Vertical 01',
-      title: 'Recruitment & Talent Acquisition',
+      title: 'Recruitment & Talent Acquisition Consulting',
       description:
-        'Comprehensive recruitment solutions connecting businesses with the right professionals across industries and functions.',
+        'Comprehensive IT and non-IT recruitment solutions connecting businesses with the right professionals across industries, roles, and experience levels.',
     },
     technology: {
       label: 'Vertical 02',
-      title: 'Recruitment Technology',
+      title: 'Recruitment Technology – Credence TA360',
       description:
-        'Introducing Credence TA360 – our recruitment management platform designed to simplify hiring operations and empower recruitment professionals.',
+        'Credence TA360 is our proprietary SaaS recruitment management platform designed to simplify hiring operations, organise team workflows, and empower recruitment professionals.',
     },
   },
   industriesHeader: {

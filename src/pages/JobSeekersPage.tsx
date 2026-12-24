@@ -77,6 +77,7 @@ export function JobSeekersPage({
             src={SITE_IMAGES.careersHero}
             alt="Diverse working professionals collaborating around a table in a bright modern corporate office"
             loading="eager"
+            fetchPriority="high"
             fallbackLabel="Your Career. Your Next Opportunity."
             className="h-full w-full object-cover object-center opacity-35"
           />
@@ -253,7 +254,7 @@ export function JobSeekersPage({
               return (
                 <article
                   key={card.title}
-                  className="group flex flex-col rounded-xl border border-slate-200/90 bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-md"
+                  className="group flex flex-col rounded-xl border border-slate-200/90 bg-white p-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-electric-50 border border-electric-600/15 text-electric-600 transition-colors duration-200 group-hover:bg-electric-600 group-hover:text-white group-hover:border-electric-600">
                     <Icon className="h-5 w-5" aria-hidden="true" />

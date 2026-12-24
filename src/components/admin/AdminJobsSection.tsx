@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { Eye, Pencil, Plus, Trash2, Users, X } from 'lucide-react';
 import { DETAILED_INDUSTRIES } from '../../data/industriesPageData';
 import { EXPERIENCE_LEVEL_OPTIONS, FUNCTIONAL_AREA_OPTIONS } from '../../lib/jobFilters';
@@ -58,6 +58,17 @@ export function AdminJobsSection({
   const [saving, setSaving] = useState(false);
 
   const allowMutations = canWrite && !isDemoMode;
+
+  useEffect(() => {
+    if (!viewingAppsJob) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setViewingAppsJob(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [viewingAppsJob]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -144,7 +155,7 @@ export function AdminJobsSection({
               type="button"
               onClick={() => setFormOpen(false)}
               aria-label="Close job form"
-              className="text-ink-500 hover:text-navy-900 cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-500 hover:bg-surface-100 hover:text-navy-900 transition-colors focus-visible:outline-2 focus-visible:outline-electric-600 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -376,14 +387,14 @@ export function AdminJobsSection({
             if (e.target === e.currentTarget) setViewingAppsJob(null);
           }}
         >
-          <div className="w-full max-w-2xl rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200">
-              <div>
+          <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+            <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-200 shrink-0">
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-electric-600 flex items-center gap-1.5">
                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                   Applications {isDemoMode ? '(Sample Demo Data)' : ''}
                 </p>
-                <h3 id="job-apps-title" className="font-display text-lg font-bold text-navy-900 mt-0.5">
+                <h3 id="job-apps-title" className="font-display text-lg font-bold text-navy-900 mt-0.5 truncate">
                   {viewingAppsJob.title}
                 </h3>
               </div>
@@ -391,12 +402,12 @@ export function AdminJobsSection({
                 type="button"
                 aria-label="Close applications dialog"
                 onClick={() => setViewingAppsJob(null)}
-                className="text-ink-500 hover:text-navy-900 cursor-pointer"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-500 hover:bg-surface-100 hover:text-navy-900 transition-colors focus-visible:outline-2 focus-visible:outline-electric-600 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="p-6 max-h-[65vh] overflow-y-auto">
+            <div className="p-5 sm:p-6 overflow-y-auto">
               {(viewingAppsJob.applications ?? []).length === 0 ? (
                 <p className="text-sm text-ink-500 text-center py-6">
                   {isDemoMode
@@ -406,16 +417,16 @@ export function AdminJobsSection({
               ) : (
                 <div className="divide-y divide-slate-100">
                   {(viewingAppsJob.applications ?? []).map((app) => (
-                    <div key={app.id} className="py-3.5 flex items-center justify-between gap-4">
-                      <div>
+                    <div key={app.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                      <div className="min-w-0">
                         <p className="text-sm font-semibold text-navy-900">{app.candidateName}</p>
-                        <p className="text-xs text-ink-500">
+                        <p className="text-xs text-ink-500 break-words">
                           {app.email} · {app.experience} · {app.location}
                         </p>
                       </div>
-                      <div className="text-right shrink-0">
+                      <div className="sm:text-right shrink-0 flex sm:block items-center gap-3">
                         <AdminStatusBadge status={app.status} />
-                        <p className="text-[11px] text-ink-500 mt-1 tabular-nums">{app.appliedDate}</p>
+                        <p className="text-[11px] text-ink-500 sm:mt-1 tabular-nums">{app.appliedDate}</p>
                       </div>
                     </div>
                   ))}

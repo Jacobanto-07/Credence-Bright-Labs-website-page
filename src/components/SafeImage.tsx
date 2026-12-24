@@ -6,6 +6,7 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   fallbackLabel?: string;
 }
 
@@ -14,6 +15,7 @@ export function SafeImage({
   alt,
   className = '',
   loading = 'lazy',
+  fetchPriority,
   fallbackLabel = 'Credence Bright Labs',
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
@@ -38,6 +40,8 @@ export function SafeImage({
       src={src}
       alt={alt}
       loading={loading}
+      decoding="async"
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

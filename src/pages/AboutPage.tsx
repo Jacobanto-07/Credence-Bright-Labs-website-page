@@ -50,6 +50,7 @@ export function AboutPage({
             src={SITE_IMAGES.aboutHero}
             alt="Diverse business leaders and technology specialists collaborating in an architectural atrium at twilight"
             loading="eager"
+            fetchPriority="high"
             fallbackLabel="About Credence Bright Labs"
             className="h-full w-full object-cover object-center opacity-50"
           />
@@ -114,7 +115,7 @@ export function AboutPage({
             </div>
 
             <div className="lg:col-span-6 flex">
-              <div className="relative w-full overflow-hidden rounded-xl bg-surface-100 min-h-[320px] lg:min-h-full">
+              <div className="relative w-full overflow-hidden rounded-xl border border-slate-200/80 bg-surface-100 shadow-[0_12px_36px_rgba(10,25,50,0.06)] min-h-[320px] lg:min-h-full">
                 <SafeImage
                   src={SITE_IMAGES.aboutPartnership}
                   alt="Senior business partners reviewing recruitment strategy together inside a sunlit corporate office"
@@ -264,7 +265,7 @@ export function AboutPage({
               return (
                 <article
                   key={value.id}
-                  className={`${colSpanClass} group flex h-full flex-col rounded-xl border border-slate-200/90 bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-md`}
+                  className={`${colSpanClass} group flex h-full flex-col rounded-xl border border-slate-200/90 bg-white p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { VerticalsSection } from './components/VerticalsSection';
@@ -6,16 +6,37 @@ import { IndustriesSection } from './components/IndustriesSection';
 import { WhySection } from './components/WhySection';
 import { ClosingCtaSection } from './components/ClosingCtaSection';
 import { Footer } from './components/Footer';
-import { HireTalentModal } from './components/HireTalentModal';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { HireTalentPage } from './pages/HireTalentPage';
-import { IndustriesPage } from './pages/IndustriesPage';
-import { JobSeekersPage } from './pages/JobSeekersPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { Ta360Page } from './pages/Ta360Page';
-import { AdminPage } from './pages/AdminPage';
-import { LegalPage } from './pages/LegalPage';
+
+const HireTalentModal = lazy(() =>
+  import('./components/HireTalentModal').then((m) => ({ default: m.HireTalentModal }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const HireTalentPage = lazy(() =>
+  import('./pages/HireTalentPage').then((m) => ({ default: m.HireTalentPage }))
+);
+const IndustriesPage = lazy(() =>
+  import('./pages/IndustriesPage').then((m) => ({ default: m.IndustriesPage }))
+);
+const JobSeekersPage = lazy(() =>
+  import('./pages/JobSeekersPage').then((m) => ({ default: m.JobSeekersPage }))
+);
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const Ta360Page = lazy(() =>
+  import('./pages/Ta360Page').then((m) => ({ default: m.Ta360Page }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
+);
 
 type AppPage =
   | 'home'
@@ -278,67 +299,7 @@ export default function App() {
       )}
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        {currentPage === 'about' ? (
-          <AboutPage
-            onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-            onNavigateServices={() => navigateTo('recruitment-services')}
-            onNavigateTa360={() => navigateTo('our-technology')}
-            onNavigateContact={() => navigateTo('contact')}
-            onHireClick={handleEnquiryAction}
-          />
-        ) : currentPage === 'industries' ? (
-          <IndustriesPage
-            onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-            onHireClick={handleEnquiryAction}
-          />
-        ) : currentPage === 'services' ? (
-          <ServicesPage
-            onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-            onNavigateIndustries={() => navigateTo('industries')}
-            onNavigateContact={() => navigateTo('contact')}
-            onHireClick={handleEnquiryAction}
-          />
-        ) : currentPage === 'ta360' ? (
-          <Ta360Page
-            onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-            onNavigateContact={() => navigateTo('contact')}
-            onHireClick={handleEnquiryAction}
-          />
-        ) : currentPage === 'contact' ? (
-          <ContactPage
-            onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-            onNavigateTa360={() => navigateTo('our-technology')}
-            onNavigateHireTalent={() => navigateTo('hire-talent')}
-            onNavigateCareers={() => navigateTo('careers')}
-          />
-        ) : currentPage === 'hire-talent' ? (
-          <HireTalentPage
-            initialIndustry={hirePageIndustry}
-            onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-            onNavigateServices={() => navigateTo('recruitment-services')}
-            onNavigateIndustries={() => navigateTo('industries')}
-            onNavigateTa360={() => navigateTo('our-technology')}
-            onNavigateCareers={() => navigateTo('careers')}
-          />
-        ) : currentPage === 'careers' ? (
-          <JobSeekersPage
-            onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-            onNavigateIndustries={() => navigateTo('industries')}
-            onNavigateAbout={() => navigateTo('about')}
-            onNavigateHireTalent={() => navigateTo('hire-talent')}
-          />
-        ) : currentPage === 'admin' ? (
-          <AdminPage onNavigateHome={() => navigateTo('home')} />
-        ) : currentPage === 'privacy' ||
-          currentPage === 'terms' ||
-          currentPage === 'cookies' ? (
-          <LegalPage
-            docType={currentPage}
-            onNavigateHome={() => navigateTo('home')}
-            onNavigateContact={() => navigateTo('contact')}
-            onNavigateLegal={(nextDoc) => navigateTo(nextDoc)}
-          />
-        ) : (
+        {currentPage === 'home' ? (
           <>
             <HeroSection
               onHireClick={() => navigateTo('hire-talent')}
@@ -366,6 +327,79 @@ export default function App() {
               onNavigateTa360={() => navigateTo('our-technology')}
             />
           </>
+        ) : (
+          <Suspense
+            fallback={
+              <div
+                aria-live="polite"
+                className="min-h-[60vh] flex items-center justify-center pt-[72px] px-4 text-sm font-medium text-ink-500"
+              >
+                Loading page…
+              </div>
+            }
+          >
+            {currentPage === 'about' ? (
+              <AboutPage
+                onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateServices={() => navigateTo('recruitment-services')}
+                onNavigateTa360={() => navigateTo('our-technology')}
+                onNavigateContact={() => navigateTo('contact')}
+                onHireClick={handleEnquiryAction}
+              />
+            ) : currentPage === 'industries' ? (
+              <IndustriesPage
+                onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onHireClick={handleEnquiryAction}
+              />
+            ) : currentPage === 'services' ? (
+              <ServicesPage
+                onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateIndustries={() => navigateTo('industries')}
+                onNavigateContact={() => navigateTo('contact')}
+                onHireClick={handleEnquiryAction}
+              />
+            ) : currentPage === 'ta360' ? (
+              <Ta360Page
+                onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateContact={() => navigateTo('contact')}
+                onHireClick={handleEnquiryAction}
+              />
+            ) : currentPage === 'contact' ? (
+              <ContactPage
+                onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateTa360={() => navigateTo('our-technology')}
+                onNavigateHireTalent={() => navigateTo('hire-talent')}
+                onNavigateCareers={() => navigateTo('careers')}
+              />
+            ) : currentPage === 'hire-talent' ? (
+              <HireTalentPage
+                initialIndustry={hirePageIndustry}
+                onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateServices={() => navigateTo('recruitment-services')}
+                onNavigateIndustries={() => navigateTo('industries')}
+                onNavigateTa360={() => navigateTo('our-technology')}
+                onNavigateCareers={() => navigateTo('careers')}
+              />
+            ) : currentPage === 'careers' ? (
+              <JobSeekersPage
+                onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
+                onNavigateIndustries={() => navigateTo('industries')}
+                onNavigateAbout={() => navigateTo('about')}
+                onNavigateHireTalent={() => navigateTo('hire-talent')}
+              />
+            ) : currentPage === 'admin' ? (
+              <AdminPage onNavigateHome={() => navigateTo('home')} />
+            ) : currentPage === 'privacy' ||
+              currentPage === 'terms' ||
+              currentPage === 'cookies' ? (
+              <LegalPage
+                docType={currentPage}
+                onNavigateHome={() => navigateTo('home')}
+                onNavigateContact={() => navigateTo('contact')}
+                onNavigateLegal={(nextDoc) => navigateTo(nextDoc)}
+              />
+            ) : null}
+          </Suspense>
         )}
       </main>
 
@@ -375,12 +409,16 @@ export default function App() {
             onNavigate={(id) => navigateTo(id)}
           />
 
-          <HireTalentModal
-            isOpen={modalOpen}
-            initialVertical={presetVertical}
-            initialIndustry={presetIndustry}
-            onClose={() => setModalOpen(false)}
-          />
+          {modalOpen && (
+            <Suspense fallback={null}>
+              <HireTalentModal
+                isOpen={modalOpen}
+                initialVertical={presetVertical}
+                initialIndustry={presetIndustry}
+                onClose={() => setModalOpen(false)}
+              />
+            </Suspense>
+          )}
         </>
       )}
     </div>

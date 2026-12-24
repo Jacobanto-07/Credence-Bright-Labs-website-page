@@ -201,7 +201,7 @@ export function Ta360Page({
               return (
                 <article
                   key={feature.id}
-                  className="group flex h-full flex-col rounded-xl border border-slate-200/90 bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-md"
+                  className="group flex h-full flex-col rounded-xl border border-slate-200/90 bg-white p-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">

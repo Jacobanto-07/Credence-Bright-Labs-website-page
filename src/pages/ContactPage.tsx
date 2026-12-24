@@ -239,6 +239,7 @@ export function ContactPage({
             src={SITE_IMAGES.contactHero}
             alt="Two business consultants in navy attire speaking in a bright modern reception lounge"
             loading="eager"
+            fetchPriority="high"
             fallbackLabel="Contact Credence Bright Labs"
             className="h-full w-full object-cover object-right opacity-45"
           />
@@ -305,7 +306,7 @@ export function ContactPage({
               return (
                 <article
                   key={category.id}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-md"
+                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
                 >
                   <div>
                     <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
@@ -698,7 +699,7 @@ export function ContactPage({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
                     >
                       {isSubmitting ? 'Sending Message…' : 'Submit Enquiry'}
                     </button>
@@ -708,14 +709,14 @@ export function ContactPage({
                         type="button"
                         disabled
                         aria-disabled="true"
-                        className="inline-flex items-center justify-center rounded-md bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed whitespace-nowrap shrink-0"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed whitespace-nowrap shrink-0"
                       >
                         Submit Enquiry (Pending Backend)
                       </button>
 
                       <button
                         type="submit"
-                        className="inline-flex items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
                       >
                         Validate Form
                       </button>
@@ -725,7 +726,7 @@ export function ContactPage({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="px-3 py-2 text-sm font-medium text-ink-600 hover:text-navy-900 transition-colors cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 text-sm font-medium text-ink-600 hover:text-navy-900 transition-colors cursor-pointer"
                   >
                     Clear Form
                   </button>

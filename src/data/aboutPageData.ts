@@ -41,9 +41,9 @@ export const ABOUT_PAGE_CONTENT = {
     },
     technology: {
       label: 'Vertical 02',
-      title: 'Recruitment Technology',
+      title: 'Recruitment Technology – Credence TA360',
       description:
-        'We develop and operate Credence TA360, our proprietary recruitment management platform designed to help recruitment teams organise hiring activities and monitor performance.',
+        'We develop and operate Credence TA360, our proprietary SaaS recruitment management platform designed to help recruitment teams organise hiring activities and monitor performance.',
       cta: 'Explore Credence TA360',
     },
   },

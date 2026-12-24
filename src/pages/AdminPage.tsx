@@ -167,6 +167,26 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
     }
   }, [token, user, loadLiveData]);
 
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [sidebarOpen]);
+
   const handleLogin = async (email: string, password: string) => {
     const session = await loginAdmin(email, password);
     setDemoPreviewOpen(false);
@@ -400,7 +420,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
               type="button"
               aria-label="Close sidebar"
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden text-slate-400 hover:text-white cursor-pointer"
+              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-300 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-electric-400 cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -465,7 +485,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
               type="button"
               aria-label="Open navigation sidebar"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-navy-900 cursor-pointer"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-md border border-slate-200 text-navy-900 hover:bg-surface-50 transition-colors focus-visible:outline-2 focus-visible:outline-electric-600 cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -478,7 +498,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
 
           <div className="flex items-center gap-2.5 shrink-0">
             {isDemoMode ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 whitespace-nowrap">
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 Unauthenticated Demo
               </span>
@@ -491,7 +511,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 <button
                   type="button"
                   onClick={() => token && user && void loadLiveData(token, user)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy-900 hover:border-navy-900 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy-900 hover:border-navy-900 transition-colors focus-visible:outline-2 focus-visible:outline-electric-600 cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Refresh

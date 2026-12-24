@@ -29,6 +29,7 @@ export function HireTalentPage({
             src={SITE_IMAGES.consulting}
             alt="Recruitment consultants reviewing hiring strategy with a business leader inside a corporate boardroom"
             loading="eager"
+            fetchPriority="high"
             fallbackLabel="Let's Build Your Team"
             className="h-full w-full object-cover object-center opacity-35"
           />

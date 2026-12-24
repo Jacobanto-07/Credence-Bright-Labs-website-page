@@ -52,7 +52,7 @@ export function IndustriesSection({
           <div
             role="tablist"
             aria-label="Filter industries"
-            className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-200/75 w-fit shrink-0"
+            className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-200/75 w-full sm:w-fit shrink-0"
           >
             {[
               { id: 'all', label: 'All Sectors' },
@@ -67,7 +67,7 @@ export function IndustriesSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(tab.id as SectorFilter)}
-                  className={`px-4 py-2 text-[13px] font-medium rounded-md whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-electric-600 ${
+                  className={`min-h-[38px] px-4 py-2 text-[13px] font-medium rounded-md whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-electric-600 ${
                     active
                       ? 'bg-white text-navy-900 shadow-xs'
                       : 'text-ink-600 hover:text-navy-900'
@@ -94,7 +94,7 @@ export function IndustriesSection({
             {photoIndustries.map((industry) => (
               <article
                 key={industry.id}
-                className="group flex flex-col bg-white rounded-xl overflow-hidden border border-slate-200/90 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
+                className="group flex flex-col bg-white rounded-xl overflow-hidden border border-slate-200/90 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden bg-surface-100">
                   <SafeImage
@@ -120,7 +120,7 @@ export function IndustriesSection({
                   <button
                     type="button"
                     onClick={() => onSelectIndustryInquiry(industry.name)}
-                    className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-navy-900 group-hover:text-electric-600 transition-colors w-fit cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 rounded-sm"
+                    className="mt-5 inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-semibold text-navy-900 group-hover:text-electric-600 transition-colors w-fit cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 rounded-sm"
                   >
                     Hire in this sector
                     <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -137,7 +137,7 @@ export function IndustriesSection({
             {compactIndustries.map((industry) => (
               <article
                 key={industry.id}
-                className="group flex flex-col justify-between bg-white rounded-xl p-6 border border-slate-200/90 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
+                className="group flex flex-col justify-between bg-white rounded-xl p-6 border border-slate-200/90 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
               >
                 <div>
                   <span className="text-xs font-medium text-electric-600">
@@ -157,7 +157,7 @@ export function IndustriesSection({
                   <button
                     type="button"
                     onClick={() => onSelectIndustryInquiry(industry.name)}
-                    className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-navy-900 group-hover:text-electric-600 transition-colors w-fit cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 rounded-sm"
+                    className="mt-4 inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-semibold text-navy-900 group-hover:text-electric-600 transition-colors w-fit cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 rounded-sm"
                   >
                     Hire in this sector
                     <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function IndustriesSection({
           <button
             type="button"
             onClick={onExploreAllIndustries}
-            className="group inline-flex items-center justify-center gap-2 rounded-md border border-navy-900/20 bg-white px-6 py-3 text-sm font-semibold text-navy-900 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-navy-900 hover:bg-navy-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
+            className="group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-navy-900/20 bg-white px-6 py-3 text-sm font-semibold text-navy-900 whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-navy-900 hover:bg-navy-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
           >
             Explore All Industries
             <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />

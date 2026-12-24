@@ -58,12 +58,12 @@ export function Ta360DashboardMockup({
     return (
       <div className="rounded-xl border border-white/15 bg-navy-900 shadow-2xl overflow-hidden">
         {/* Desktop application window bar */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-navy-950 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-white/15" aria-hidden="true" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/15" aria-hidden="true" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/15" aria-hidden="true" />
-            <span className="ml-2 font-display text-[11px] font-semibold tracking-wide text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-navy-950 border-b border-white/10">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15 shrink-0" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15 shrink-0" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15 shrink-0" aria-hidden="true" />
+            <span className="ml-1.5 font-display text-[11px] font-semibold tracking-wide text-slate-300 truncate">
               Credence TA360 · Workspace
             </span>
           </div>
@@ -250,7 +250,8 @@ export function Ta360DashboardMockup({
               </p>
             </div>
 
-            <nav
+            <div
+              role="tablist"
               aria-label="TA360 showcase views"
               className="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0"
             >
@@ -261,8 +262,10 @@ export function Ta360DashboardMockup({
                   <button
                     key={item.id}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setActiveTab(item.id)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-md text-xs sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`flex min-h-[38px] items-center gap-2.5 px-3 py-2 rounded-md text-xs sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-electric-400 ${
                       isActive
                         ? 'bg-electric-600 text-white'
                         : 'text-slate-300 hover:bg-white/8 hover:text-white'
@@ -273,7 +276,7 @@ export function Ta360DashboardMockup({
                   </button>
                 );
               })}
-            </nav>
+            </div>
           </div>
 
           <div className="hidden lg:block pt-4 mt-6 border-t border-white/10 px-3">
@@ -391,7 +394,7 @@ export function Ta360DashboardMockup({
                           </div>
                           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-electric-600 transition-all duration-300"
+                              className="h-full rounded-full bg-electric-600 transition-[width] duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -593,7 +596,7 @@ export function Ta360DashboardMockup({
                           <div className="flex items-center gap-2.5">
                             <div className="h-2 flex-1 rounded-full bg-slate-100 overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-electric-600 transition-all duration-300"
+                                className="h-full rounded-full bg-electric-600 transition-[width] duration-300"
                                 style={{ width: `${row.targetPct}%` }}
                               />
                             </div>

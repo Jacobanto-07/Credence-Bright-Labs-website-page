@@ -64,6 +64,7 @@ export function ServicesPage({
             src={SITE_IMAGES.servicesHero}
             alt="Executive recruitment advisors collaborating in a glass-walled corporate boardroom at dusk"
             loading="eager"
+            fetchPriority="high"
             fallbackLabel="Recruitment & Talent Acquisition Services"
             className="h-full w-full object-cover object-center opacity-45"
           />
@@ -129,7 +130,7 @@ export function ServicesPage({
           </div>
 
           {/* Quiet internal jump anchors */}
-          <div className="mt-14 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-8 gap-y-3 text-[13px] font-medium text-slate-300">
+          <div className="mt-14 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-8 gap-y-2 text-[13px] font-medium text-slate-300">
             {[
               { id: 'services-catalog', label: '12 Recruitment Services' },
               { id: 'it-recruitment', label: 'IT Recruitment' },
@@ -145,7 +146,7 @@ export function ServicesPage({
                     .getElementById(anchor.id)
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }
-                className="rounded-sm hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400"
+                className="min-h-[38px] py-1.5 rounded-sm hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400"
               >
                 {anchor.label}
               </button>
@@ -181,7 +182,7 @@ export function ServicesPage({
               return (
                 <article
                   key={service.id}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 sm:p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-md"
+                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 sm:p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-4">
@@ -354,7 +355,7 @@ export function ServicesPage({
             </div>
 
             <div className="lg:col-span-6 flex order-1 lg:order-2">
-              <div className="relative w-full overflow-hidden rounded-xl bg-surface-100 min-h-[320px] lg:min-h-full">
+              <div className="relative w-full overflow-hidden rounded-xl border border-slate-200/80 bg-surface-100 shadow-[0_12px_36px_rgba(10,25,50,0.06)] min-h-[320px] lg:min-h-full">
                 <SafeImage
                   src={SITE_IMAGES.servicesNonIt}
                   alt="Business leaders across finance, HR, operations, and strategy meeting in a bright glass boardroom"

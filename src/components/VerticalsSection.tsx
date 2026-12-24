@@ -74,7 +74,7 @@ export function VerticalsSection({
                 <button
                   type="button"
                   onClick={() => onHireClick('Recruitment & Talent Acquisition Consulting')}
-                  className="group inline-flex items-center gap-2 rounded-md bg-navy-900 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
+                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-md bg-navy-900 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 cursor-pointer"
                 >
                   Engage Our Consultants
                   <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function VerticalsSection({
                 <button
                   type="button"
                   onClick={onNavigateServices}
-                  className="text-sm font-semibold text-navy-900 underline underline-offset-4 decoration-slate-300 hover:text-electric-600 hover:decoration-electric-600 transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[40px] px-1 text-sm font-semibold text-navy-900 underline underline-offset-4 decoration-slate-300 hover:text-electric-600 hover:decoration-electric-600 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 rounded-sm cursor-pointer"
                 >
                   View All Services
                 </button>
@@ -91,11 +91,11 @@ export function VerticalsSection({
 
             {/* Editorial Photography */}
             <div className="lg:col-span-6 flex">
-              <div className="relative w-full overflow-hidden rounded-xl bg-surface-100 min-h-[340px] lg:min-h-full">
+              <div className="relative w-full overflow-hidden rounded-xl border border-slate-200/80 bg-surface-100 shadow-[0_12px_36px_rgba(10,25,50,0.06)] min-h-[320px] lg:min-h-full">
                 <SafeImage
                   src={SITE_IMAGES.consulting}
                   alt="Senior recruitment consultants advising a business leader inside a bright corporate boardroom"
-                  fallbackLabel="Recruitment & Talent Acquisition"
+                  fallbackLabel="Recruitment & Talent Acquisition Consulting"
                   className="h-full w-full object-cover object-center"
                 />
               </div>
@@ -139,14 +139,14 @@ export function VerticalsSection({
               <button
                 type="button"
                 onClick={onNavigateTa360}
-                className="text-sm font-medium text-slate-200 underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-white transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-1 text-sm font-medium text-slate-200 underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-white transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 rounded-sm cursor-pointer"
               >
                 Explore TA360
               </button>
               <button
                 type="button"
                 onClick={() => onHireClick('Credence TA360 Platform Inquiry')}
-                className="group inline-flex items-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                className="group inline-flex min-h-[44px] items-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
               >
                 Request TA360 Walkthrough
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function VerticalsSection({
                 <div
                   role="tablist"
                   aria-label="Credence TA360 platform modules"
-                  className="flex flex-wrap gap-1.5 p-1 rounded-lg bg-white/6 border border-white/10 w-fit"
+                  className="flex flex-wrap gap-1.5 p-1 rounded-lg bg-white/6 border border-white/10 w-full sm:w-fit"
                 >
                   {TA360_MODULES.map((mod) => {
                     const isActive = mod.id === activeModuleId;
@@ -174,10 +174,10 @@ export function VerticalsSection({
                         aria-selected={isActive}
                         aria-controls={`ta360-panel-${mod.id}`}
                         onClick={() => setActiveModuleId(mod.id)}
-                        className={`px-3.5 py-2 text-xs sm:text-[13px] font-medium rounded-md whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-electric-400 ${
+                        className={`min-h-[38px] px-3.5 py-2 text-xs sm:text-[13px] font-medium rounded-md whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-electric-400 ${
                           isActive
-                            ? 'bg-electric-600 text-white'
-                            : 'text-slate-300 hover:text-white hover:bg-white/6'
+                            ? 'bg-electric-600 text-white shadow-xs'
+                            : 'text-slate-300 hover:text-white hover:bg-white/8'
                         }`}
                       >
                         {mod.label}

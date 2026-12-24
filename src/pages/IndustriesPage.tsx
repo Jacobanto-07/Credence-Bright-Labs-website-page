@@ -80,6 +80,7 @@ export function IndustriesPage({
             src={SITE_IMAGES.industriesHero}
             alt="International business district skyline at blue hour seen through modern glass towers"
             loading="eager"
+            fetchPriority="high"
             fallbackLabel="Industries We Serve"
             className="h-full w-full object-cover object-center opacity-50"
           />
@@ -234,7 +235,7 @@ export function IndustriesPage({
             <div
               role="tablist"
               aria-label="Filter industry categories"
-              className="flex flex-wrap gap-1.5 p-1 rounded-lg bg-slate-200/75 w-fit"
+              className="flex flex-wrap gap-1.5 p-1 rounded-lg bg-slate-200/75 w-full sm:w-fit"
             >
               {INDUSTRY_FILTER_TABS.map((tab) => {
                 const isActive = activeFilter === tab.id;
@@ -245,7 +246,7 @@ export function IndustriesPage({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveFilter(tab.id)}
-                    className={`px-3.5 py-2 text-xs sm:text-[13px] font-medium rounded-md whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-electric-600 ${
+                    className={`min-h-[38px] px-3.5 py-2 text-xs sm:text-[13px] font-medium rounded-md whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-electric-600 ${
                       isActive
                         ? 'bg-white text-navy-900 shadow-xs'
                         : 'text-ink-600 hover:text-navy-900'
@@ -265,7 +266,7 @@ export function IndustriesPage({
               return (
                 <article
                   key={industry.id}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 sm:p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-md"
+                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 sm:p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-[0_14px_30px_rgba(10,25,50,0.06)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-4">

@@ -10,57 +10,66 @@ This guide covers deploying the **Credence Bright Labs** corporate website to **
 
 | Setting | Value |
 | --- | --- |
-| Framework preset | Vite (React + TypeScript + Tailwind CSS) |
+| Framework preset | `Vite` (React + TypeScript + Tailwind CSS) |
 | Package installation | `npm install` |
 | Build command | `npm run build` |
 | Build output directory | `dist` |
-| Environment variables required | **None** (backend vars remain optional & disabled) |
+| Root directory | `/` (leave blank or `/` in Cloudflare Pages) |
+| Environment variables required | **None** (`VITE_API_BASE_URL` and `VITE_TURNSTILE_SITE_KEY` remain optional) |
 
 Included Cloudflare Pages static config files (automatically copied into `dist/`):
-- `public/_redirects` — SPA fallback (`/* /index.html 200`). Existing static assets are served before this rule.
+- `public/_redirects` — SPA fallback (`/* /index.html 200`). Static assets in `dist/` are served directly before this rule.
 - `public/_headers` — Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) and static asset caching rules.
 - `public/robots.txt` — Standard crawler directive.
 
 ---
 
-## 1. Connect the Repository to Cloudflare Pages
+## Deployment Options (Choose One)
 
-1. Sign in to the **Cloudflare Dashboard**.
-2. Go to **Workers & Pages** → **Create** → select the **Pages** tab.
-3. Click **Connect to Git** and authorize GitHub or GitLab.
-4. Select the **Credence Bright Labs corporate website** repository (confirm it is **not** the separate Credence TA360 repository).
-5. Enter a clear project name (for example: `credence-bright-labs-website`).
+### Option A: Direct Upload (No Git Repository Required)
 
----
+Use this option if your project is not connected to GitHub or GitLab:
 
-## 2. Configure the Build Command
-
-In **Set up builds and deployments**:
-- **Production branch**: `main` (or your primary release branch).
-- **Framework preset**: `Vite`.
-- **Build command**: `npm run build`.
-- **Package manager / install**: Cloudflare Pages runs `npm install` automatically when `package-lock.json` or `package.json` is detected. If your repository contains a `bun.lock` file and you want npm specifically, confirm the build logs use `npm install` (or set `NODE_VERSION = 20` or `22` under Environment Variables).
-
----
-
-## 3. Configure the `dist` Output Directory
-
-- **Build output directory**: `dist`
-- **Root directory**: leave blank (repository root).
-- **Environment variables**: leave `VITE_API_BASE_URL` and `VITE_TURNSTILE_SITE_KEY` **unset** for now. The site builds cleanly and keeps backend-dependent submissions disabled until you separately configure Cloudflare Workers, D1, R2, and Turnstile (see `docs/CLOUDFLARE_SETUP.md`).
+1. Locally or in your workspace, ensure dependencies are installed and build the production bundle without setting optional backend variables:
+   ```bash
+   npm install
+   npm run build
+   ```
+   Verify the generated `dist/` folder contains `index.html`, `assets/`, `src/assets/images/`, `_redirects`, `_headers`, and `robots.txt`.
+2. **Via Cloudflare Dashboard (Upload Assets):**
+   - Sign in to the **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Pages** → **Upload assets**.
+   - Create a new project name (for example: `credence-bright-labs-website` — confirm it does **not** overwrite any existing TA360 project).
+   - Drag and drop or upload the entire `dist/` directory and deploy.
+3. **Or via Wrangler CLI:**
+   ```bash
+   npx wrangler pages deploy dist --project-name=credence-bright-labs-website
+   ```
 
 ---
 
-## 4. Deploy the First Production Build
+### Option B: Connect a Git Repository (Automatic CI/CD Builds)
 
-1. Click **Save and Deploy**.
-2. Wait for the build log to confirm:
-   - `npm run build` completed without errors.
-   - Static files uploaded from `dist/`.
-3. Open the temporary `*.pages.dev` preview URL assigned by Cloudflare Pages and verify:
-   - Homepage loads with images, logos, and fonts (`Plus Jakarta Sans` and `Manrope`).
-   - All routes work via navigation and direct refresh: `#/about`, `#/services`, `#/industries`, `#/ta360`, `#/contact`, `#/hire-talent`, `#/careers`, `#/privacy`, `#/terms`, `#/cookies`, and `#/admin`.
-   - Employer, candidate, and contact forms remain honestly disabled with client-side validation active.
+Use this option if you push this project to GitHub or GitLab:
+
+1. Sign in to the **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Authorize GitHub or GitLab and select **only** the Credence Bright Labs corporate website repository (confirm it is **not** the separate Credence TA360 repository).
+3. Enter a new project name (for example: `credence-bright-labs-website`) and configure:
+   - **Production branch**: `main` (or your primary release branch)
+   - **Framework preset**: `Vite`
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+   - **Root directory**: `/`
+   - **Environment variables**: leave `VITE_API_BASE_URL` and `VITE_TURNSTILE_SITE_KEY` **unset** for now (`NODE_VERSION = 20` or `22` optional if forcing npm).
+4. Click **Save and Deploy** and confirm the build log succeeds cleanly.
+
+---
+
+## Verify the Preview Deployment (`*.pages.dev`)
+
+Open the temporary `*.pages.dev` preview URL assigned by Cloudflare Pages and verify:
+- Homepage loads cleanly with hero imagery, SVG/PNG logos, and fonts (`Plus Jakarta Sans` and `Manrope`).
+- All routes work via header/footer navigation, browser Back/Forward, and direct page refresh: `#/about`, `#/services`, `#/industries`, `#/ta360`, `#/contact`, `#/hire-talent`, `#/careers`, `#/privacy`, `#/terms`, `#/cookies`, and `#/admin`.
+- Employer, candidate (2 MB PDF/DOC/DOCX limit), and contact forms remain clearly disabled until backend configuration is added.
 
 ---
 

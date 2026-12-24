@@ -101,7 +101,7 @@ export function AdminOverviewSection({
               key={card.label}
               type="button"
               onClick={() => onNavigateSection(card.target)}
-              className="group text-left rounded-xl border border-slate-200 bg-white p-5 sm:p-6 transition-all hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600"
+              className="group text-left rounded-xl border border-slate-200 bg-white p-5 sm:p-6 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-electric-600/40 hover:shadow-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

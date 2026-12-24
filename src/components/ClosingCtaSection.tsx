@@ -36,7 +36,7 @@ export function ClosingCtaSection({
             <button
               type="button"
               onClick={onDiscussClick}
-              className="group inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+              className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-7 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
             >
               {SITE_BRAND.closingCta.buttonLabel}
               <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -45,7 +45,7 @@ export function ClosingCtaSection({
             <button
               type="button"
               onClick={onNavigateTa360}
-              className="text-sm font-medium text-slate-200 underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-white transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[40px] px-1 text-sm font-medium text-slate-200 underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-white transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 rounded-sm cursor-pointer"
             >
               Explore Credence TA360
             </button>

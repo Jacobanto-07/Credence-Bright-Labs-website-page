@@ -175,7 +175,7 @@ export function ResumeDropzone({
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-electric-600 transition-all duration-150"
+                  className="h-full rounded-full bg-electric-600 transition-[width] duration-150"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
