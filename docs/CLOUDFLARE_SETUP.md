@@ -124,3 +124,4 @@ In the Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages**
 - [ ] First `super_admin` created and `ADMIN_BOOTSTRAP_SECRET` deleted
 - [ ] Verify resume uploads enforce `PDF`/`DOC`/`DOCX` and max **2 MB** (`2097152` bytes)
 - [ ] Verify `GET /api/admin/candidates/:id/resume` returns `401` when signed out and `403` for `viewer` roles
+- [ ] Deployment verification update – December 2026
