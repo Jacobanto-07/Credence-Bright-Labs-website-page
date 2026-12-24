@@ -1,6 +1,6 @@
 # Credence Bright Labs — Email Notification System Setup
 
-> **Current Status:** Architecture, branded templates, privacy-minimized D1 logging, background dispatch (`ctx.waitUntil`), Cron retries, and Admin Portal visibility/manual retries are implemented. **Email delivery remains disabled by default** until you choose a provider and configure secrets.
+> **Current Status:** Architecture, branded templates, privacy-minimized Google Sheets logging (`CBL_Email_Notification_Logs`), background dispatch (`ctx.waitUntil`), Cron retries, and Admin Portal visibility/manual retries are implemented. **Email delivery remains disabled by default** until you choose a provider and configure secrets.
 >
 > **Scope Boundary:** Applies only to the **Credence Bright Labs** corporate website (`credencebrightlabs.in`). The separate **Credence TA360** SaaS application (`ta360.credencebrightlabs.in`) is unaffected.
 
@@ -25,20 +25,15 @@ All templates live in `/worker/lib/email/templates.ts` and share the responsive 
 
 ---
 
-## 2. Database Migration & Retries
+## 2. Google Sheets Notification Log, Deduplication & Retries
 
-Apply all D1 migrations (`0001_initial_schema.sql`, `0002_email_notifications.sql`, `0003_phase2_alignment.sql`):
-
-```bash
-npm run d1:migrate:local
-npx wrangler d1 migrations apply credence-bright-labs-db --remote
-```
+Notification status records are persisted in the **`Email_Notification_Logs`** tab of your **`CBL_Email_Notification_Logs`** spreadsheet (`GSHEET_EMAIL_LOGS_ID`), with header rows auto-initialized on first access.
 
 ### Deduplication, Background Dispatch & Retries
-- **Duplicate prevention:** Deterministic unique `dedupe_key` (`<event_type>:<audience>:<reference_id>`) reserved atomically via `INSERT OR IGNORE`.
-- **Background dispatch:** Form submission handlers reserve D1 log slots synchronously and run outbound HTTP delivery in `ctx.waitUntil(...)` so user submissions never stall or fail if an email provider is slow.
-- **No attachments by default:** Candidate resumes remain private in Cloudflare R2 and are never attached to notification emails.
-- **Data minimization:** Logs store a SHA-256 hash plus masked email hint (`j***@company.com`), redacted subject lines, status (`disabled`, `pending`, `sent`, `failed`, `skipped_duplicate`), provider message ID, retry schedule, and sanitized error summary. Retries reconstruct the email payload dynamically from D1 source records without storing raw PII in `email_notifications`.
+- **Duplicate prevention:** Deterministic unique `dedupe_key` (`<event_type>:<audience>:<reference_id>`) checked and reserved before outbound dispatch.
+- **Background dispatch:** Form submission handlers log initial status synchronously and run outbound HTTP delivery in `ctx.waitUntil(...)` so user submissions never stall or fail if an email provider is slow.
+- **No attachments by default:** Candidate resumes remain private inside the Google Drive `Candidate_Resumes` folder and are never attached to notification emails.
+- **Data minimization:** Logs store a SHA-256 hash plus masked email hint (`j***@company.com`), redacted subject lines, status (`disabled`, `pending`, `sent`, `failed`, `skipped_duplicate`), provider message ID, retry schedule, and sanitized error summary. Retries reconstruct the email payload dynamically from authoritative Google Sheets records (`CBL_Hiring_Enquiries`, `CBL_Contact_Enquiries`, `CBL_Candidate_Applications`).
 - **Admin visibility & manual retry:** `super_admin` users can view logs in the **Email Notifications** tab (`GET /api/admin/notifications`) and trigger manual retries (`POST /api/admin/notifications/:id/retry`).
 - **Scheduled Cron retries:** `wrangler.toml` includes a `[triggers]` cron (`*/15 * * * *`) invoking `retryDueFailedNotifications()` for failed emails due for retry (`attempt_count < EMAIL_MAX_RETRIES`).
 
@@ -79,6 +74,7 @@ npx wrangler secret put EMAIL_PROVIDER_API_KEY
 
 1. Choose a transactional email provider (Resend, Postmark, Brevo, or custom HTTPS relay).
 2. Verify the sending domain (`credencebrightlabs.in`) with SPF, DKIM, and DMARC DNS records (without altering `ta360.credencebrightlabs.in` records).
-3. Update `wrangler.toml` `[vars]` with `EMAIL_ENABLED = "true"`, `EMAIL_PROVIDER`, and dedicated internal recipient aliases if separate from `info@credencebrightlabs.in`.
-4. Set `EMAIL_PROVIDER_API_KEY` via `npx wrangler secret put EMAIL_PROVIDER_API_KEY`.
-5. Run `npx wrangler deploy` and verify live delivery using the Admin Console **Email Notifications** view.
+3. Ensure `GSHEET_EMAIL_LOGS_ID` is configured in `wrangler.toml` `[vars]`.
+4. Update `wrangler.toml` `[vars]` with `EMAIL_ENABLED = "true"`, `EMAIL_PROVIDER`, and dedicated internal recipient aliases if separate from `info@credencebrightlabs.in`.
+5. Set `EMAIL_PROVIDER_API_KEY` via `npx wrangler secret put EMAIL_PROVIDER_API_KEY`.
+6. Run `npx wrangler deploy` and verify live delivery using the Admin Console **Email Notifications** view.

@@ -1,8 +1,22 @@
 import type { AdminRole, AuthenticatedAdmin, WorkerEnv } from '../types';
+import {
+  findAdminUserById,
+  isSessionRevoked,
+  revokeAdminSession,
+} from './google';
 
 const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const DERIVED_KEY_BITS = 256;
+
+let ephemeralDevSecretBytes: Uint8Array | null = null;
+
+interface SignedSessionPayload {
+  sid: string;
+  uid: string;
+  role: AdminRole;
+  exp: number;
+}
 
 function toBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -20,6 +34,15 @@ function fromBase64(value: string): Uint8Array<ArrayBuffer> {
     bytes[i] = binary.charCodeAt(i);
   }
   return bytes;
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  return toBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((value.length + 3) % 4);
+  return fromBase64(padded);
 }
 
 function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
@@ -94,42 +117,118 @@ export async function verifyPassword(
   return timingSafeEqual(new Uint8Array(derived), expected);
 }
 
-export async function hashSessionToken(token: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(token));
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+async function getSessionHmacKey(
+  env: WorkerEnv,
+  usage: 'sign' | 'verify'
+): Promise<CryptoKey | null> {
+  const configured = env.SESSION_SIGNING_SECRET?.trim();
+  let secretBytes: Uint8Array;
+
+  if (configured && configured.length >= 16) {
+    secretBytes = new TextEncoder().encode(configured);
+  } else if ((env.ENVIRONMENT ?? '').toLowerCase() === 'development') {
+    if (!ephemeralDevSecretBytes) {
+      ephemeralDevSecretBytes = new Uint8Array(32);
+      crypto.getRandomValues(ephemeralDevSecretBytes);
+    }
+    secretBytes = ephemeralDevSecretBytes;
+  } else {
+    return null;
+  }
+
+  return crypto.subtle.importKey(
+    'raw',
+    secretBytes,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    [usage]
+  );
 }
 
 export async function createAdminSession(
   env: WorkerEnv,
-  userId: string
-): Promise<{ token: string; expiresAt: string }> {
-  const raw = new Uint8Array(32);
-  crypto.getRandomValues(raw);
-  const token = Array.from(raw)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-  const tokenHash = await hashSessionToken(token);
+  user: { id: string; role: AdminRole }
+): Promise<{ token: string; expiresAt: string; sessionId: string }> {
+  const signingKey = await getSessionHmacKey(env, 'sign');
+  if (!signingKey) {
+    throw new Error('SESSION_SIGNING_SECRET must be configured before issuing admin sessions.');
+  }
+
+  const sessionId = crypto.randomUUID();
   const ttlHours = Math.max(1, Math.min(72, Number(env.SESSION_TTL_HOURS) || 12));
-  const expiresAt = new Date(Date.now() + ttlHours * 3600 * 1000).toISOString();
+  const expMs = Date.now() + ttlHours * 3600 * 1000;
+  const payload: SignedSessionPayload = {
+    sid: sessionId,
+    uid: user.id,
+    role: user.role,
+    exp: expMs,
+  };
 
-  await env.DB.prepare(
-    `INSERT INTO admin_sessions (id, user_id, token_hash, expires_at)
-     VALUES (?, ?, ?, ?)`
-  )
-    .bind(crypto.randomUUID(), userId, tokenHash, expiresAt)
-    .run();
+  const payloadEncoded = toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
+  const sig = await crypto.subtle.sign(
+    'HMAC',
+    signingKey,
+    new TextEncoder().encode(payloadEncoded)
+  );
+  const token = `${payloadEncoded}.${toBase64Url(new Uint8Array(sig))}`;
 
-  return { token, expiresAt };
+  return {
+    token,
+    sessionId,
+    expiresAt: new Date(expMs).toISOString(),
+  };
 }
 
 export function extractBearerToken(request: Request): string | null {
   const auth = request.headers.get('Authorization');
   if (!auth) return null;
-  const match = /^Bearer\s+([a-fA-F0-9]{64})$/.exec(auth.trim());
+  const match = /^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(auth.trim());
   return match ? match[1] : null;
+}
+
+export async function verifySessionToken(
+  token: string,
+  env: WorkerEnv
+): Promise<SignedSessionPayload | null> {
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payloadEncoded, sigEncoded] = parts;
+  if (!payloadEncoded || !sigEncoded) return null;
+
+  const verifyKey = await getSessionHmacKey(env, 'verify');
+  if (!verifyKey) return null;
+
+  try {
+    const signatureBytes = fromBase64Url(sigEncoded);
+    const valid = await crypto.subtle.verify(
+      'HMAC',
+      verifyKey,
+      signatureBytes,
+      new TextEncoder().encode(payloadEncoded)
+    );
+    if (!valid) return null;
+
+    const jsonStr = new TextDecoder().decode(fromBase64Url(payloadEncoded));
+    const parsed = JSON.parse(jsonStr) as Partial<SignedSessionPayload>;
+    if (
+      !parsed ||
+      typeof parsed.sid !== 'string' ||
+      typeof parsed.uid !== 'string' ||
+      typeof parsed.exp !== 'number' ||
+      parsed.exp <= Date.now()
+    ) {
+      return null;
+    }
+
+    return {
+      sid: parsed.sid,
+      uid: parsed.uid,
+      role: (parsed.role ?? 'viewer') as AdminRole,
+      exp: parsed.exp,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function getAuthenticatedAdmin(
@@ -139,43 +238,43 @@ export async function getAuthenticatedAdmin(
   const token = extractBearerToken(request);
   if (!token) return null;
 
-  const tokenHash = await hashSessionToken(token);
-  const row = await env.DB.prepare(
-    `SELECT
-       s.id AS session_id,
-       s.expires_at AS expires_at,
-       s.revoked_at AS revoked_at,
-       u.id AS user_id,
-       u.email AS email,
-       u.full_name AS full_name,
-       u.role AS role,
-       u.is_active AS is_active
-     FROM admin_sessions s
-     INNER JOIN admin_users u ON u.id = s.user_id
-     WHERE s.token_hash = ?`
-  )
-    .bind(tokenHash)
-    .first<{
-      session_id: string;
-      expires_at: string;
-      revoked_at: string | null;
-      user_id: string;
-      email: string;
-      full_name: string;
-      role: AdminRole;
-      is_active: number;
-    }>();
+  const payload = await verifySessionToken(token, env);
+  if (!payload) return null;
 
-  if (!row || row.revoked_at || row.is_active !== 1) return null;
-  if (new Date(row.expires_at).getTime() <= Date.now()) return null;
+  const [staffEntry, revoked] = await Promise.all([
+    findAdminUserById(env, payload.uid),
+    isSessionRevoked(env, payload.sid),
+  ]);
+
+  if (!staffEntry || !staffEntry.user.isActive || revoked) {
+    return null;
+  }
 
   return {
-    id: row.user_id,
-    email: row.email,
-    fullName: row.full_name,
-    role: row.role,
-    sessionId: row.session_id,
+    id: staffEntry.user.id,
+    email: staffEntry.user.email,
+    fullName: staffEntry.user.fullName,
+    role: staffEntry.user.role,
+    sessionId: payload.sid,
+    expiresAt: new Date(payload.exp).toISOString(),
   };
+}
+
+export async function revokeCurrentSession(
+  request: Request,
+  env: WorkerEnv
+): Promise<void> {
+  const token = extractBearerToken(request);
+  if (!token) return;
+  const payload = await verifySessionToken(token, env);
+  if (!payload) return;
+
+  await revokeAdminSession(
+    env,
+    payload.sid,
+    payload.uid,
+    new Date(payload.exp).toISOString()
+  );
 }
 
 export function hasRole(admin: AuthenticatedAdmin, allowed: readonly AdminRole[]): boolean {

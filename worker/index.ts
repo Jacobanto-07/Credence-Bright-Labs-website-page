@@ -15,11 +15,10 @@ import {
 } from './lib/http';
 import {
   createAdminSession,
-  extractBearerToken,
   getAuthenticatedAdmin,
   hashPassword,
-  hashSessionToken,
   hasRole,
+  revokeCurrentSession,
   timingSafeStringEqual,
   verifyPassword,
 } from './lib/auth';
@@ -53,6 +52,40 @@ import {
   retryDueFailedNotifications,
   retryNotificationById,
 } from './lib/email';
+import {
+  createAdminUser,
+  createCandidateSubmission,
+  createContactMessage,
+  createEmployerEnquiry,
+  createJobVacancy,
+  deleteDriveFile,
+  deleteJobVacancy,
+  downloadPrivateFileFromDrive,
+  findAdminUserByEmail,
+  findAdminUserById,
+  getCandidateSubmissionById,
+  getContactMessageById,
+  getJobById,
+  getPublishedJobById,
+  getResumesFolderId,
+  hasAnySuperAdmin,
+  isGoogleStorageConfigured,
+  listAdminUsers,
+  listAllJobs,
+  listAuditLogs,
+  listCandidateSubmissions,
+  listContactMessages,
+  listEmployerEnquiries,
+  listNotificationLogs,
+  listPublishedJobs,
+  pruneExpiredSessionRevocations,
+  updateAdminUser,
+  updateCandidateStatus,
+  updateContactMessageStatus,
+  updateEmployerEnquiryStatus,
+  updateJobVacancy,
+  uploadPrivateResumeToDrive,
+} from './lib/google';
 
 const STAFF_WRITE_ROLES: readonly AdminRole[] = ['super_admin', 'recruiter'];
 const MAX_JSON_BODY_BYTES = 262_144; // 256 KB
@@ -111,34 +144,6 @@ function getClientIp(request: Request): string {
   return request.headers.get('CF-Connecting-IP') || 'unknown';
 }
 
-function mapPublicJobRow(row: Record<string, unknown>) {
-  const disclose = Number(row.disclose_company_name) === 1;
-  return {
-    id: String(row.id),
-    title: String(row.title),
-    companyName: disclose && row.company_name ? String(row.company_name) : undefined,
-    discloseCompanyName: disclose,
-    industry: String(row.industry),
-    functionalArea: String(row.functional_area),
-    location: String(row.location),
-    experienceLevel: String(row.experience_level),
-    experienceRequired: String(row.experience_required),
-    employmentType: String(row.employment_type),
-    summary: String(row.summary),
-    datePosted: row.date_posted ? String(row.date_posted) : undefined,
-  };
-}
-
-function mapAdminJobRow(row: Record<string, unknown>) {
-  return {
-    ...mapPublicJobRow(row),
-    companyName: row.company_name ? String(row.company_name) : undefined,
-    status: String(row.status),
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at),
-  };
-}
-
 async function requireAdmin(
   request: Request,
   env: WorkerEnv,
@@ -180,6 +185,8 @@ export default {
             ok: true,
             service: 'credence-bright-labs-api',
             environment: env.ENVIRONMENT ?? 'unconfigured',
+            storageBackend: 'google_drive_sheets',
+            storageConfigured: isGoogleStorageConfigured(env),
             turnstileEnabled: (env.TURNSTILE_ENABLED ?? 'true').toLowerCase() !== 'false',
             emailEnabled: loadServerEmailConfig(env).enabled,
             maxResumeBytes: getMaxResumeBytes(env),
@@ -189,75 +196,33 @@ export default {
         );
       }
 
-      // --- Public Job Vacancies ---
-      if (method === 'GET' && path === '/api/jobs') {
-        const clauses = [`status = 'published'`];
-        const params: unknown[] = [];
-
-        const keyword = cleanText(url.searchParams.get('keyword') ?? '', 120).toLowerCase();
-        const industry = cleanText(url.searchParams.get('industry') ?? '', 120);
-        const functionalArea = cleanText(url.searchParams.get('functionalArea') ?? '', 120);
-        const location = cleanText(url.searchParams.get('location') ?? '', 120).toLowerCase();
-        const experienceLevel = cleanText(url.searchParams.get('experienceLevel') ?? '', 80);
-        const employmentType = cleanText(url.searchParams.get('employmentType') ?? '', 80);
-
-        if (keyword) {
-          clauses.push(`(LOWER(title) LIKE ? OR LOWER(summary) LIKE ? OR LOWER(functional_area) LIKE ?)`);
-          const like = `%${keyword}%`;
-          params.push(like, like, like);
-        }
-        if (industry) {
-          clauses.push(`industry = ?`);
-          params.push(industry);
-        }
-        if (functionalArea) {
-          clauses.push(`functional_area = ?`);
-          params.push(functionalArea);
-        }
-        if (location) {
-          clauses.push(`LOWER(location) LIKE ?`);
-          params.push(`%${location}%`);
-        }
-        if (experienceLevel) {
-          clauses.push(`experience_level = ?`);
-          params.push(experienceLevel);
-        }
-        if (employmentType) {
-          clauses.push(`employment_type = ?`);
-          params.push(employmentType);
-        }
-
-        const result = await env.DB.prepare(
-          `SELECT id, title, company_name, disclose_company_name, industry, functional_area,
-                  location, experience_level, experience_required, employment_type, summary, date_posted
-           FROM job_vacancies
-           WHERE ${clauses.join(' AND ')}
-           ORDER BY COALESCE(date_posted, created_at) DESC
-           LIMIT 200`
-        )
-          .bind(...params)
-          .all<Record<string, unknown>>();
-
-        return jsonResponse(
-          { vacancies: result.results.map(mapPublicJobRow) },
-          200,
+      if (!isGoogleStorageConfigured(env)) {
+        return errorResponse(
+          'Google Drive and Google Sheets storage is not yet configured for this environment.',
+          503,
           cors
         );
       }
 
+      // --- Public Job Vacancies ---
+      if (method === 'GET' && path === '/api/jobs') {
+        const vacancies = await listPublishedJobs(env, {
+          keyword: cleanText(url.searchParams.get('keyword') ?? '', 120),
+          industry: cleanText(url.searchParams.get('industry') ?? '', 120),
+          functionalArea: cleanText(url.searchParams.get('functionalArea') ?? '', 120),
+          location: cleanText(url.searchParams.get('location') ?? '', 120),
+          experienceLevel: cleanText(url.searchParams.get('experienceLevel') ?? '', 80),
+          employmentType: cleanText(url.searchParams.get('employmentType') ?? '', 80),
+        });
+
+        return jsonResponse({ vacancies }, 200, cors);
+      }
+
       const publicJobMatch = /^\/api\/jobs\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
       if (method === 'GET' && publicJobMatch) {
-        const row = await env.DB.prepare(
-          `SELECT id, title, company_name, disclose_company_name, industry, functional_area,
-                  location, experience_level, experience_required, employment_type, summary, date_posted
-           FROM job_vacancies
-           WHERE id = ? AND status = 'published'`
-        )
-          .bind(publicJobMatch[1])
-          .first<Record<string, unknown>>();
-
-        if (!row) return errorResponse('Vacancy not found.', 404, cors);
-        return jsonResponse({ vacancy: mapPublicJobRow(row) }, 200, cors);
+        const vacancy = await getPublishedJobById(env, publicJobMatch[1]);
+        if (!vacancy) return errorResponse('Vacancy not found.', 404, cors);
+        return jsonResponse({ vacancy }, 200, cors);
       }
 
       // --- Public Employer Hiring Enquiry ---
@@ -306,45 +271,20 @@ export default {
         const enquiryId = crypto.randomUUID();
         const referenceId = generateReferenceId('EMP');
 
-        const statements = [
-          env.DB.prepare(
-            `INSERT INTO employer_enquiries (
-               id, reference_id, contact_person_name, company_name, business_email,
-               contact_number, company_website, industry, hiring_category, additional_information
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-          ).bind(
-            enquiryId,
-            referenceId,
-            data.contactPersonName,
-            data.companyName,
-            data.businessEmail,
-            data.contactNumber,
-            data.companyWebsite,
-            data.industry,
-            data.hiringCategory,
-            data.additionalInformation
-          ),
-          ...data.requirements.map((req) =>
-            env.DB.prepare(
-              `INSERT INTO employer_requirements (
-                 id, enquiry_id, job_title, vacancies, experience_required,
-                 employment_type, job_location, hiring_timeline, job_description
-               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-            ).bind(
-              crypto.randomUUID(),
-              enquiryId,
-              req.jobTitle,
-              req.vacancies,
-              req.experienceRequired,
-              req.employmentType,
-              req.jobLocation,
-              req.hiringTimeline,
-              req.jobDescription
-            )
-          ),
-        ];
+        const { createdAt } = await createEmployerEnquiry(env, {
+          id: enquiryId,
+          referenceId,
+          contactPersonName: data.contactPersonName,
+          companyName: data.companyName,
+          businessEmail: data.businessEmail,
+          contactNumber: data.contactNumber,
+          companyWebsite: data.companyWebsite,
+          industry: data.industry,
+          hiringCategory: data.hiringCategory,
+          additionalInformation: data.additionalInformation,
+          requirements: data.requirements,
+        });
 
-        await env.DB.batch(statements);
         await writeAuditLog(env, {
           action: 'employer_enquiry.created',
           resourceType: 'employer_enquiry',
@@ -373,7 +313,7 @@ export default {
               jobLocation: r.jobLocation,
               hiringTimeline: r.hiringTimeline,
             })),
-            submittedAtIso: new Date().toISOString(),
+            submittedAtIso: createdAt,
           },
           { backgroundCtx: ctx }
         );
@@ -442,26 +382,19 @@ export default {
         const isTa360Enquiry = data.enquiryType === 'TA360';
         const referenceId = generateReferenceId(isTa360Enquiry ? 'TA360' : 'MSG');
 
-        await env.DB.prepare(
-          `INSERT INTO contact_messages (
-             id, reference_id, full_name, business_email, phone_number,
-             company_name, company_size, recruiter_count, enquiry_type, subject, message
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        )
-          .bind(
-            messageId,
-            referenceId,
-            data.fullName,
-            data.businessEmail,
-            data.phoneNumber,
-            data.companyName,
-            data.companySize,
-            data.recruiterCount,
-            data.enquiryType,
-            data.subject,
-            data.message
-          )
-          .run();
+        const { createdAt } = await createContactMessage(env, {
+          id: messageId,
+          referenceId,
+          fullName: data.fullName,
+          businessEmail: data.businessEmail,
+          phoneNumber: data.phoneNumber,
+          companyName: data.companyName,
+          companySize: data.companySize,
+          recruiterCount: data.recruiterCount,
+          enquiryType: data.enquiryType,
+          subject: data.subject,
+          message: data.message,
+        });
 
         await writeAuditLog(env, {
           action: 'contact_message.created',
@@ -470,7 +403,6 @@ export default {
           metadata: { referenceId, enquiryType: data.enquiryType },
         });
 
-        const submittedAtIso = new Date().toISOString();
         const notifications = isTa360Enquiry
           ? await dispatchWorkflowNotifications(
               env,
@@ -484,7 +416,7 @@ export default {
                 companySize: data.companySize,
                 recruiterCount: data.recruiterCount,
                 message: data.message,
-                submittedAtIso,
+                submittedAtIso: createdAt,
               },
               { backgroundCtx: ctx }
             )
@@ -500,7 +432,7 @@ export default {
                 enquiryCategory: data.enquiryType,
                 subject: data.subject,
                 message: data.message,
-                submittedAtIso,
+                submittedAtIso: createdAt,
               },
               { backgroundCtx: ctx }
             );
@@ -522,7 +454,7 @@ export default {
         );
       }
 
-      // --- Public Candidate Submission + Private R2 Resume Upload ---
+      // --- Public Candidate Submission + Private Google Drive Resume Upload ---
       if (method === 'POST' && path === '/api/candidates/submit') {
         const ip = getClientIp(request);
         const rl = await enforceRateLimit(env, {
@@ -606,11 +538,7 @@ export default {
         let validatedVacancyId: string | null = null;
         let validatedVacancyTitle: string | null = null;
         if (data.jobVacancyId) {
-          const vacancy = await env.DB.prepare(
-            `SELECT id, title FROM job_vacancies WHERE id = ? AND status = 'published'`
-          )
-            .bind(data.jobVacancyId)
-            .first<{ id: string; title: string }>();
+          const vacancy = await getPublishedJobById(env, data.jobVacancyId);
           if (!vacancy) {
             return errorResponse('The selected job vacancy is no longer active.', 400, cors);
           }
@@ -618,10 +546,10 @@ export default {
           validatedVacancyTitle = vacancy.title;
         }
 
-        const now = new Date();
-        const yyyy = now.getUTCFullYear();
-        const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
-        const objectKey = `resumes/${yyyy}/${mm}/${crypto.randomUUID()}.${ext}`;
+        const candidateId = crypto.randomUUID();
+        const isJobApplication = Boolean(validatedVacancyId && validatedVacancyTitle);
+        const referenceId = generateReferenceId(isJobApplication ? 'APP' : 'CND');
+
         const safeOriginalName = sanitizeDownloadFilename(resumeFile.name);
         const contentTypeHeader =
           ext === 'pdf'
@@ -629,68 +557,61 @@ export default {
             : ext === 'doc'
               ? 'application/msword'
               : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        const storedFileName = `${referenceId}_${candidateId}.${ext}`;
 
-        await env.RESUMES_BUCKET.put(objectKey, fileBytes, {
-          httpMetadata: {
-            contentType: contentTypeHeader,
-            contentDisposition: `attachment; filename="${safeOriginalName}"`,
-          },
-          customMetadata: {
-            originalName: safeOriginalName,
-          },
+        const uploaded = await uploadPrivateResumeToDrive(env, {
+          folderId: getResumesFolderId(env),
+          storedFileName,
+          originalFileName: safeOriginalName,
+          mimeType: contentTypeHeader,
+          bytes: fileBytes,
+          referenceId,
         });
 
-        const candidateId = crypto.randomUUID();
-        const isJobApplication = Boolean(validatedVacancyId && validatedVacancyTitle);
-        const referenceId = generateReferenceId(isJobApplication ? 'APP' : 'CND');
-
+        let createdAt: string;
         try {
-          await env.DB.prepare(
-            `INSERT INTO candidate_submissions (
-               id, reference_id, job_vacancy_id, full_name, email, mobile_number,
-               current_location, preferred_job_location, current_industry, preferred_industry,
-               functional_area, current_designation, total_experience, current_ctc,
-               expected_ctc, notice_period, resume_object_key, resume_original_name,
-               resume_mime_type, resume_size_bytes
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-          )
-            .bind(
-              candidateId,
-              referenceId,
-              validatedVacancyId,
-              data.fullName,
-              data.email,
-              data.mobileNumber,
-              data.currentLocation,
-              data.preferredJobLocation,
-              data.currentIndustry,
-              data.preferredIndustry,
-              data.functionalArea,
-              data.currentDesignation,
-              data.totalExperience,
-              data.currentCtc,
-              data.expectedCtc,
-              data.noticePeriod,
-              objectKey,
-              safeOriginalName,
-              contentTypeHeader,
-              fileBytes.byteLength
-            )
-            .run();
-        } catch (dbErr) {
-          // Avoid orphaned private resumes if D1 persistence fails.
-          await env.RESUMES_BUCKET.delete(objectKey).catch(() => {});
-          throw dbErr;
+          const res = await createCandidateSubmission(env, {
+            id: candidateId,
+            referenceId,
+            jobVacancyId: validatedVacancyId,
+            fullName: data.fullName,
+            email: data.email,
+            mobileNumber: data.mobileNumber,
+            currentLocation: data.currentLocation,
+            preferredJobLocation: data.preferredJobLocation,
+            currentIndustry: data.currentIndustry,
+            preferredIndustry: data.preferredIndustry,
+            functionalArea: data.functionalArea,
+            currentDesignation: data.currentDesignation,
+            totalExperience: data.totalExperience,
+            currentCtc: data.currentCtc,
+            expectedCtc: data.expectedCtc,
+            noticePeriod: data.noticePeriod,
+            resumeDriveFileId: uploaded.fileId,
+            resumeOriginalName: safeOriginalName,
+            resumeMimeType: contentTypeHeader,
+            resumeSizeBytes: fileBytes.byteLength,
+          });
+          createdAt = res.createdAt;
+        } catch (sheetErr) {
+          // Avoid orphaned private resumes if Google Sheets metadata persistence fails.
+          await deleteDriveFile(env, uploaded.fileId).catch(() => {});
+          throw sheetErr;
         }
 
         await writeAuditLog(env, {
           action: 'candidate_submission.created',
           resourceType: 'candidate_submission',
           resourceId: candidateId,
-          metadata: { referenceId, sizeBytes: fileBytes.byteLength, ext, isJobApplication },
+          metadata: {
+            referenceId,
+            sizeBytes: fileBytes.byteLength,
+            ext,
+            isJobApplication,
+            resumeDriveFileId: uploaded.fileId,
+          },
         });
 
-        const submittedAtIso = new Date().toISOString();
         const notifications =
           isJobApplication && validatedVacancyId && validatedVacancyTitle
             ? await dispatchWorkflowNotifications(
@@ -706,7 +627,7 @@ export default {
                   totalExperience: data.totalExperience,
                   noticePeriod: data.noticePeriod,
                   resumeReceived: true,
-                  submittedAtIso,
+                  submittedAtIso: createdAt,
                 },
                 { backgroundCtx: ctx }
               )
@@ -727,7 +648,7 @@ export default {
                   totalExperience: data.totalExperience,
                   noticePeriod: data.noticePeriod,
                   resumeReceived: true,
-                  submittedAtIso,
+                  submittedAtIso: createdAt,
                 },
                 { backgroundCtx: ctx }
               );
@@ -776,10 +697,7 @@ export default {
           return errorResponse('Invalid bootstrap secret.', 403, cors);
         }
 
-        const existingAdmin = await env.DB.prepare(
-          `SELECT id FROM admin_users WHERE role = 'super_admin' LIMIT 1`
-        ).first<{ id: string }>();
-        if (existingAdmin) {
+        if (await hasAnySuperAdmin(env)) {
           return errorResponse(
             'A super_admin account already exists. Bootstrap is permanently locked.',
             409,
@@ -804,12 +722,13 @@ export default {
 
         const userId = crypto.randomUUID();
         const passwordHash = await hashPassword(password);
-        await env.DB.prepare(
-          `INSERT INTO admin_users (id, email, full_name, role, password_hash, is_active)
-           VALUES (?, ?, ?, 'super_admin', ?, 1)`
-        )
-          .bind(userId, email, fullName, passwordHash)
-          .run();
+        await createAdminUser(env, {
+          id: userId,
+          email,
+          fullName,
+          role: 'super_admin',
+          passwordHash,
+        });
 
         await writeAuditLog(env, {
           actorUserId: userId,
@@ -857,35 +776,23 @@ export default {
           return errorResponse('Invalid email or password.', 401, cors);
         }
 
-        const user = await env.DB.prepare(
-          `SELECT id, email, full_name, role, password_hash, is_active
-           FROM admin_users WHERE email = ?`
-        )
-          .bind(email)
-          .first<{
-            id: string;
-            email: string;
-            full_name: string;
-            role: AdminRole;
-            password_hash: string;
-            is_active: number;
-          }>();
-
-        if (!user || user.is_active !== 1) {
+        const user = await findAdminUserByEmail(env, email);
+        if (!user || !user.isActive) {
           return errorResponse('Invalid email or password.', 401, cors);
         }
 
-        const valid = await verifyPassword(password, user.password_hash);
+        const valid = await verifyPassword(password, user.passwordHash);
         if (!valid) {
           return errorResponse('Invalid email or password.', 401, cors);
         }
 
-        const session = await createAdminSession(env, user.id);
+        const session = await createAdminSession(env, { id: user.id, role: user.role });
         await writeAuditLog(env, {
           actorUserId: user.id,
           actorEmail: user.email,
           action: 'auth.login',
           resourceType: 'admin_session',
+          resourceId: session.sessionId,
         });
 
         return jsonResponse(
@@ -895,7 +802,7 @@ export default {
             user: {
               id: user.id,
               email: user.email,
-              fullName: user.full_name,
+              fullName: user.fullName,
               role: user.role,
             },
           },
@@ -905,16 +812,7 @@ export default {
       }
 
       if (method === 'POST' && path === '/api/auth/logout') {
-        const token = extractBearerToken(request);
-        if (token) {
-          const tokenHash = await hashSessionToken(token);
-          await env.DB.prepare(
-            `UPDATE admin_sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-             WHERE token_hash = ?`
-          )
-            .bind(tokenHash)
-            .run();
-        }
+        await revokeCurrentSession(request, env);
         return jsonResponse({ ok: true }, 200, cors);
       }
 
@@ -940,71 +838,8 @@ export default {
         const auth = await requireAdmin(request, env, cors);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const enquiries = await env.DB.prepare(
-          `SELECT id, reference_id, contact_person_name, company_name, business_email,
-                  contact_number, company_website, industry, hiring_category,
-                  additional_information, status, created_at, updated_at
-           FROM employer_enquiries
-           ORDER BY created_at DESC
-           LIMIT 200`
-        ).all<Record<string, unknown>>();
-
-        const enquiryIds = enquiries.results.map((e) => String(e.id));
-        const reqsByEnquiry = new Map<string, Record<string, unknown>[]>();
-
-        for (let i = 0; i < enquiryIds.length; i += 50) {
-          const chunk = enquiryIds.slice(i, i + 50);
-          const placeholders = chunk.map(() => '?').join(', ');
-          const reqs = await env.DB.prepare(
-            `SELECT id, enquiry_id, job_title, vacancies, experience_required,
-                    employment_type, job_location, hiring_timeline, job_description
-             FROM employer_requirements
-             WHERE enquiry_id IN (${placeholders})
-             ORDER BY created_at ASC`
-          )
-            .bind(...chunk)
-            .all<Record<string, unknown>>();
-
-          for (const r of reqs.results) {
-            const key = String(r.enquiry_id);
-            const list = reqsByEnquiry.get(key) ?? [];
-            list.push({
-              id: String(r.id),
-              jobTitle: String(r.job_title),
-              vacancies: Number(r.vacancies),
-              experienceRequired: String(r.experience_required),
-              employmentType: String(r.employment_type),
-              jobLocation: String(r.job_location),
-              hiringTimeline: String(r.hiring_timeline),
-              jobDescription: String(r.job_description),
-            });
-            reqsByEnquiry.set(key, list);
-          }
-        }
-
-        return jsonResponse(
-          {
-            enquiries: enquiries.results.map((e) => ({
-              id: String(e.id),
-              referenceId: String(e.reference_id),
-              contactPersonName: String(e.contact_person_name),
-              companyName: String(e.company_name),
-              businessEmail: String(e.business_email),
-              contactNumber: String(e.contact_number),
-              companyWebsite: e.company_website ? String(e.company_website) : null,
-              industry: String(e.industry),
-              hiringCategory: String(e.hiring_category),
-              additionalInformation: e.additional_information
-                ? String(e.additional_information)
-                : null,
-              status: String(e.status),
-              createdAt: String(e.created_at),
-              requirements: reqsByEnquiry.get(String(e.id)) ?? [],
-            })),
-          },
-          200,
-          cors
-        );
+        const enquiries = await listEmployerEnquiries(env);
+        return jsonResponse({ enquiries }, 200, cors);
       }
 
       const employerStatusMatch = /^\/api\/admin\/employers\/([a-zA-Z0-9_-]+)\/status$/.exec(path);
@@ -1019,15 +854,8 @@ export default {
           return errorResponse('Invalid status value.', 400, cors);
         }
 
-        const res = await env.DB.prepare(
-          `UPDATE employer_enquiries
-           SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-           WHERE id = ?`
-        )
-          .bind(status, employerStatusMatch[1])
-          .run();
-
-        if (!res.meta.changes) return errorResponse('Employer enquiry not found.', 404, cors);
+        const updated = await updateEmployerEnquiryStatus(env, employerStatusMatch[1], status);
+        if (!updated) return errorResponse('Employer enquiry not found.', 404, cors);
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
@@ -1041,51 +869,38 @@ export default {
         return jsonResponse({ ok: true, status }, 200, cors);
       }
 
-      // --- Admin: Candidates & Private Resume Streaming ---
+      // --- Admin: Candidates & Private Drive Resume Streaming ---
       if (method === 'GET' && path === '/api/admin/candidates') {
         const auth = await requireAdmin(request, env, cors);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const rows = await env.DB.prepare(
-          `SELECT id, reference_id, job_vacancy_id, full_name, email, mobile_number,
-                  current_location, preferred_job_location, current_industry, preferred_industry,
-                  functional_area, current_designation, total_experience, current_ctc,
-                  expected_ctc, notice_period, resume_original_name, resume_mime_type,
-                  resume_size_bytes, status, created_at
-           FROM candidate_submissions
-           ORDER BY created_at DESC
-           LIMIT 200`
-        ).all<Record<string, unknown>>();
-
+        const rows = await listCandidateSubmissions(env);
         const isViewer = auth.admin.role === 'viewer';
+
         return jsonResponse(
           {
-            candidates: rows.results.map((c) => ({
-              id: String(c.id),
-              referenceId: String(c.reference_id),
-              jobVacancyId: c.job_vacancy_id ? String(c.job_vacancy_id) : null,
-              fullName: String(c.full_name),
-              email: isViewer ? maskEmailForLog(String(c.email)) : String(c.email),
-              mobileNumber: isViewer
-                ? maskPhoneForViewer(String(c.mobile_number))
-                : String(c.mobile_number),
-              currentLocation: String(c.current_location),
-              preferredJobLocation: String(c.preferred_job_location),
-              currentIndustry: String(c.current_industry),
-              preferredIndustry: String(c.preferred_industry),
-              functionalArea: String(c.functional_area),
-              currentDesignation: String(c.current_designation),
-              totalExperience: String(c.total_experience),
-              currentCtc: isViewer ? null : c.current_ctc ? String(c.current_ctc) : null,
-              expectedCtc: isViewer ? null : c.expected_ctc ? String(c.expected_ctc) : null,
-              noticePeriod: String(c.notice_period),
-              resumeOriginalName: isViewer
-                ? 'restricted'
-                : String(c.resume_original_name),
-              resumeMimeType: String(c.resume_mime_type),
-              resumeSizeBytes: Number(c.resume_size_bytes),
-              status: String(c.status),
-              createdAt: String(c.created_at),
+            candidates: rows.map((c) => ({
+              id: c.id,
+              referenceId: c.reference_id,
+              jobVacancyId: c.job_vacancy_id || null,
+              fullName: c.full_name,
+              email: isViewer ? maskEmailForLog(c.email) : c.email,
+              mobileNumber: isViewer ? maskPhoneForViewer(c.mobile_number) : c.mobile_number,
+              currentLocation: c.current_location,
+              preferredJobLocation: c.preferred_job_location,
+              currentIndustry: c.current_industry,
+              preferredIndustry: c.preferred_industry,
+              functionalArea: c.functional_area,
+              currentDesignation: c.current_designation,
+              totalExperience: c.total_experience,
+              currentCtc: isViewer ? null : c.current_ctc || null,
+              expectedCtc: isViewer ? null : c.expected_ctc || null,
+              noticePeriod: c.notice_period,
+              resumeOriginalName: isViewer ? 'restricted' : c.resume_original_name,
+              resumeMimeType: c.resume_mime_type,
+              resumeSizeBytes: Number(c.resume_size_bytes || '0'),
+              status: c.status || 'new',
+              createdAt: c.created_at,
             })),
           },
           200,
@@ -1105,15 +920,8 @@ export default {
           return errorResponse('Invalid status value.', 400, cors);
         }
 
-        const res = await env.DB.prepare(
-          `UPDATE candidate_submissions
-           SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-           WHERE id = ?`
-        )
-          .bind(status, candidateStatusMatch[1])
-          .run();
-
-        if (!res.meta.changes) return errorResponse('Candidate record not found.', 404, cors);
+        const updated = await updateCandidateStatus(env, candidateStatusMatch[1], status);
+        if (!updated) return errorResponse('Candidate record not found.', 404, cors);
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
@@ -1132,38 +940,33 @@ export default {
         const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const candidate = await env.DB.prepare(
-          `SELECT id, resume_object_key, resume_original_name, resume_mime_type
-           FROM candidate_submissions WHERE id = ?`
-        )
-          .bind(candidateResumeMatch[1])
-          .first<{
-            id: string;
-            resume_object_key: string;
-            resume_original_name: string;
-            resume_mime_type: string;
-          }>();
+        const entry = await getCandidateSubmissionById(env, candidateResumeMatch[1]);
+        if (!entry) return errorResponse('Candidate record not found.', 404, cors);
 
-        if (!candidate) return errorResponse('Candidate record not found.', 404, cors);
+        const driveResponse = await downloadPrivateFileFromDrive(
+          env,
+          entry.record.resume_drive_file_id
+        );
+        if (!driveResponse || !driveResponse.body) {
+          return errorResponse('Resume file not found in private storage.', 404, cors);
+        }
 
-        const object = await env.RESUMES_BUCKET.get(candidate.resume_object_key);
-        if (!object) return errorResponse('Resume file not found in private storage.', 404, cors);
-
-        const safeName = sanitizeDownloadFilename(candidate.resume_original_name);
+        const safeName = sanitizeDownloadFilename(entry.record.resume_original_name);
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
           actorEmail: auth.admin.email,
           action: 'candidate_resume.downloaded',
           resourceType: 'candidate_submission',
-          resourceId: candidate.id,
+          resourceId: entry.record.id,
+          metadata: { resumeDriveFileId: entry.record.resume_drive_file_id },
         });
 
-        return new Response(object.body as unknown as BodyInit, {
+        return new Response(driveResponse.body as unknown as BodyInit, {
           status: 200,
           headers: {
             ...cors,
-            'Content-Type': candidate.resume_mime_type || 'application/octet-stream',
+            'Content-Type': entry.record.resume_mime_type || 'application/octet-stream',
             'Content-Disposition': `attachment; filename="${safeName}"`,
             'Cache-Control': 'private, no-store',
             'X-Content-Type-Options': 'nosniff',
@@ -1171,44 +974,13 @@ export default {
         });
       }
 
-      // --- Admin: Contact Messages ---
+      // --- Admin: Contact & TA360 Messages ---
       if (method === 'GET' && path === '/api/admin/contacts') {
         const auth = await requireAdmin(request, env, cors);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const rows = await env.DB.prepare(
-          `SELECT id, reference_id, full_name, business_email, phone_number,
-                  company_name, company_size, recruiter_count, enquiry_type,
-                  subject, message, status, created_at
-           FROM contact_messages
-           ORDER BY created_at DESC
-           LIMIT 200`
-        ).all<Record<string, unknown>>();
-
-        return jsonResponse(
-          {
-            messages: rows.results.map((m) => ({
-              id: String(m.id),
-              referenceId: String(m.reference_id),
-              fullName: String(m.full_name),
-              businessEmail: String(m.business_email),
-              phoneNumber: String(m.phone_number),
-              companyName: m.company_name ? String(m.company_name) : null,
-              companySize: m.company_size ? String(m.company_size) : null,
-              recruiterCount:
-                m.recruiter_count !== null && m.recruiter_count !== undefined
-                  ? Number(m.recruiter_count)
-                  : null,
-              enquiryType: String(m.enquiry_type),
-              subject: String(m.subject),
-              message: String(m.message),
-              status: String(m.status),
-              createdAt: String(m.created_at),
-            })),
-          },
-          200,
-          cors
-        );
+        const messages = await listContactMessages(env);
+        return jsonResponse({ messages }, 200, cors);
       }
 
       const contactStatusMatch = /^\/api\/admin\/contacts\/([a-zA-Z0-9_-]+)\/status$/.exec(path);
@@ -1220,34 +992,26 @@ export default {
         const body = parsedBody.data;
         const status = cleanText(body?.status, 30);
 
-        const existing = await env.DB.prepare(
-          `SELECT id, enquiry_type FROM contact_messages WHERE id = ?`
-        )
-          .bind(contactStatusMatch[1])
-          .first<{ id: string; enquiry_type: string }>();
+        const existing = await getContactMessageById(env, contactStatusMatch[1]);
         if (!existing) return errorResponse('Message not found.', 404, cors);
 
         const allowedSet =
-          existing.enquiry_type === 'TA360' ? TA360_STATUSES : GENERAL_CONTACT_STATUSES;
+          existing.record.enquiry_type === 'TA360'
+            ? TA360_STATUSES
+            : GENERAL_CONTACT_STATUSES;
         if (!allowedSet.has(status)) {
           return errorResponse('Invalid status value for this enquiry type.', 400, cors);
         }
 
-        await env.DB.prepare(
-          `UPDATE contact_messages
-           SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-           WHERE id = ?`
-        )
-          .bind(status, existing.id)
-          .run();
+        await updateContactMessageStatus(env, contactStatusMatch[1], status);
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
           actorEmail: auth.admin.email,
           action: 'contact_message.status_updated',
           resourceType: 'contact_message',
-          resourceId: existing.id,
-          metadata: { status, enquiryType: existing.enquiry_type },
+          resourceId: existing.record.id,
+          metadata: { status, enquiryType: existing.record.enquiry_type },
         });
 
         return jsonResponse({ ok: true, status }, 200, cors);
@@ -1258,16 +1022,30 @@ export default {
         const auth = await requireAdmin(request, env, cors);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const rows = await env.DB.prepare(
-          `SELECT id, title, company_name, disclose_company_name, industry, functional_area,
-                  location, experience_level, experience_required, employment_type, summary,
-                  status, date_posted, created_at, updated_at
-           FROM job_vacancies
-           ORDER BY updated_at DESC
-           LIMIT 300`
-        ).all<Record<string, unknown>>();
-
-        return jsonResponse({ vacancies: rows.results.map(mapAdminJobRow) }, 200, cors);
+        const vacancies = await listAllJobs(env);
+        return jsonResponse(
+          {
+            vacancies: vacancies.map((v) => ({
+              id: v.id,
+              title: v.title,
+              companyName: v.companyName,
+              discloseCompanyName: v.discloseCompanyName,
+              industry: v.industry,
+              functionalArea: v.functionalArea,
+              location: v.location,
+              experienceLevel: v.experienceLevel,
+              experienceRequired: v.experienceRequired,
+              employmentType: v.employmentType,
+              summary: v.summary,
+              datePosted: v.datePosted,
+              status: v.status,
+              createdAt: v.createdAt,
+              updatedAt: v.updatedAt,
+            })),
+          },
+          200,
+          cors
+        );
       }
 
       if (method === 'POST' && path === '/api/admin/jobs') {
@@ -1286,30 +1064,22 @@ export default {
         }
 
         const id = crypto.randomUUID();
-        await env.DB.prepare(
-          `INSERT INTO job_vacancies (
-             id, title, company_name, disclose_company_name, industry, functional_area,
-             location, experience_level, experience_required, employment_type,
-             summary, status, date_posted, created_by
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        )
-          .bind(
-            id,
-            data.title,
-            data.companyName,
-            data.discloseCompanyName ? 1 : 0,
-            data.industry,
-            data.functionalArea,
-            data.location,
-            data.experienceLevel,
-            data.experienceRequired,
-            data.employmentType,
-            data.summary,
-            data.status,
-            data.datePosted,
-            auth.admin.id
-          )
-          .run();
+        await createJobVacancy(env, {
+          id,
+          title: data.title,
+          companyName: data.companyName,
+          discloseCompanyName: data.discloseCompanyName,
+          industry: data.industry,
+          functionalArea: data.functionalArea,
+          location: data.location,
+          experienceLevel: data.experienceLevel,
+          experienceRequired: data.experienceRequired,
+          employmentType: data.employmentType,
+          summary: data.summary,
+          status: data.status,
+          datePosted: data.datePosted,
+          createdBy: auth.admin.id,
+        });
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
@@ -1335,32 +1105,28 @@ export default {
         const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
 
-        const existing = await env.DB.prepare(
-          `SELECT id, title, company_name, disclose_company_name, industry, functional_area,
-                  location, experience_level, experience_required, employment_type,
-                  summary, status, date_posted
-           FROM job_vacancies WHERE id = ?`
-        )
-          .bind(adminJobMatch[1])
-          .first<Record<string, unknown>>();
+        const existing = await getJobById(env, adminJobMatch[1]);
         if (!existing) return errorResponse('Job vacancy not found.', 404, cors);
 
         const merged = {
-          title: body.title ?? existing.title,
-          companyName: body.companyName !== undefined ? body.companyName : existing.company_name,
+          title: body.title ?? existing.mapped.title,
+          companyName:
+            body.companyName !== undefined ? body.companyName : existing.mapped.companyName,
           discloseCompanyName:
             body.discloseCompanyName !== undefined
               ? body.discloseCompanyName
-              : Number(existing.disclose_company_name) === 1,
-          industry: body.industry ?? existing.industry,
-          functionalArea: body.functionalArea ?? existing.functional_area,
-          location: body.location ?? existing.location,
-          experienceLevel: body.experienceLevel ?? existing.experience_level,
-          experienceRequired: body.experienceRequired ?? existing.experience_required,
-          employmentType: body.employmentType ?? existing.employment_type,
-          summary: body.summary ?? existing.summary,
-          status: body.status ?? existing.status,
-          datePosted: body.datePosted !== undefined ? body.datePosted : existing.date_posted,
+              : existing.mapped.discloseCompanyName,
+          industry: body.industry ?? existing.mapped.industry,
+          functionalArea: body.functionalArea ?? existing.mapped.functionalArea,
+          location: body.location ?? existing.mapped.location,
+          experienceLevel: body.experienceLevel ?? existing.mapped.experienceLevel,
+          experienceRequired:
+            body.experienceRequired ?? existing.mapped.experienceRequired,
+          employmentType: body.employmentType ?? existing.mapped.employmentType,
+          summary: body.summary ?? existing.mapped.summary,
+          status: body.status ?? existing.mapped.status,
+          datePosted:
+            body.datePosted !== undefined ? body.datePosted : existing.mapped.datePosted,
         };
 
         const { data, errors } = validateJobVacancyPayload(merged);
@@ -1368,30 +1134,20 @@ export default {
           return errorResponse('Invalid job vacancy fields.', 400, cors, { fields: errors });
         }
 
-        await env.DB.prepare(
-          `UPDATE job_vacancies SET
-             title = ?, company_name = ?, disclose_company_name = ?, industry = ?,
-             functional_area = ?, location = ?, experience_level = ?, experience_required = ?,
-             employment_type = ?, summary = ?, status = ?, date_posted = ?,
-             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-           WHERE id = ?`
-        )
-          .bind(
-            data.title,
-            data.companyName,
-            data.discloseCompanyName ? 1 : 0,
-            data.industry,
-            data.functionalArea,
-            data.location,
-            data.experienceLevel,
-            data.experienceRequired,
-            data.employmentType,
-            data.summary,
-            data.status,
-            data.datePosted,
-            adminJobMatch[1]
-          )
-          .run();
+        await updateJobVacancy(env, adminJobMatch[1], {
+          title: data.title,
+          companyName: data.companyName,
+          discloseCompanyName: data.discloseCompanyName,
+          industry: data.industry,
+          functionalArea: data.functionalArea,
+          location: data.location,
+          experienceLevel: data.experienceLevel,
+          experienceRequired: data.experienceRequired,
+          employmentType: data.employmentType,
+          summary: data.summary,
+          status: data.status,
+          datePosted: data.datePosted,
+        });
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
@@ -1409,10 +1165,8 @@ export default {
         const auth = await requireAdmin(request, env, cors, STAFF_WRITE_ROLES);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const res = await env.DB.prepare(`DELETE FROM job_vacancies WHERE id = ?`)
-          .bind(adminJobMatch[1])
-          .run();
-        if (!res.meta.changes) return errorResponse('Job vacancy not found.', 404, cors);
+        const deleted = await deleteJobVacancy(env, adminJobMatch[1]);
+        if (!deleted) return errorResponse('Job vacancy not found.', 404, cors);
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
@@ -1430,20 +1184,16 @@ export default {
         const auth = await requireAdmin(request, env, cors, ['super_admin']);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const rows = await env.DB.prepare(
-          `SELECT id, email, full_name, role, is_active, created_at
-           FROM admin_users ORDER BY created_at ASC`
-        ).all<Record<string, unknown>>();
-
+        const users = await listAdminUsers(env);
         return jsonResponse(
           {
-            users: rows.results.map((u) => ({
-              id: String(u.id),
-              email: String(u.email),
-              fullName: String(u.full_name),
-              role: String(u.role),
-              isActive: Number(u.is_active) === 1,
-              createdAt: String(u.created_at),
+            users: users.map((u) => ({
+              id: u.id,
+              email: u.email,
+              fullName: u.fullName,
+              role: u.role,
+              isActive: u.isActive,
+              createdAt: u.createdAt,
             })),
           },
           200,
@@ -1472,19 +1222,12 @@ export default {
         const pwErr = validatePasswordStrength(password);
         if (pwErr) return errorResponse(pwErr, 400, cors);
 
-        const existing = await env.DB.prepare(`SELECT id FROM admin_users WHERE email = ?`)
-          .bind(email)
-          .first<{ id: string }>();
+        const existing = await findAdminUserByEmail(env, email);
         if (existing) return errorResponse('A staff user with this email already exists.', 409, cors);
 
         const id = crypto.randomUUID();
         const passwordHash = await hashPassword(password);
-        await env.DB.prepare(
-          `INSERT INTO admin_users (id, email, full_name, role, password_hash, is_active)
-           VALUES (?, ?, ?, ?, ?, 1)`
-        )
-          .bind(id, email, fullName, role, passwordHash)
-          .run();
+        await createAdminUser(env, { id, email, fullName, role, passwordHash });
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
@@ -1511,38 +1254,20 @@ export default {
         const body = parsedBody.data;
         if (!body) return errorResponse('Expected JSON request body.', 400, cors);
 
-        const existing = await env.DB.prepare(
-          `SELECT id, role, is_active FROM admin_users WHERE id = ?`
-        )
-          .bind(targetId)
-          .first<{ id: string; role: AdminRole; is_active: number }>();
+        const existing = await findAdminUserById(env, targetId);
         if (!existing) return errorResponse('Staff user not found.', 404, cors);
 
-        const nextRole = body.role !== undefined ? validateAdminRole(body.role) : existing.role;
+        const nextRole =
+          body.role !== undefined ? validateAdminRole(body.role) : existing.user.role;
         if (!nextRole) return errorResponse('Invalid role.', 400, cors);
         const nextActive =
-          body.isActive !== undefined ? (body.isActive ? 1 : 0) : existing.is_active;
+          body.isActive !== undefined ? Boolean(body.isActive) : existing.user.isActive;
 
-        if (targetId === auth.admin.id && nextActive === 0) {
+        if (targetId === auth.admin.id && !nextActive) {
           return errorResponse('You cannot deactivate your own account.', 400, cors);
         }
 
-        await env.DB.prepare(
-          `UPDATE admin_users
-           SET role = ?, is_active = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-           WHERE id = ?`
-        )
-          .bind(nextRole, nextActive, targetId)
-          .run();
-
-        if (nextActive === 0) {
-          await env.DB.prepare(
-            `UPDATE admin_sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-             WHERE user_id = ? AND revoked_at IS NULL`
-          )
-            .bind(targetId)
-            .run();
-        }
+        await updateAdminUser(env, targetId, { role: nextRole, isActive: nextActive });
 
         await writeAuditLog(env, {
           actorUserId: auth.admin.id,
@@ -1550,7 +1275,7 @@ export default {
           action: 'admin_user.updated',
           resourceType: 'admin_user',
           resourceId: targetId,
-          metadata: { role: nextRole, isActive: nextActive === 1 },
+          metadata: { role: nextRole, isActive: nextActive },
         });
 
         return jsonResponse({ ok: true }, 200, cors);
@@ -1561,21 +1286,17 @@ export default {
         const auth = await requireAdmin(request, env, cors, ['super_admin']);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const rows = await env.DB.prepare(
-          `SELECT id, actor_email, action, resource_type, resource_id, metadata_json, created_at
-           FROM audit_logs ORDER BY created_at DESC LIMIT 150`
-        ).all<Record<string, unknown>>();
-
+        const rows = await listAuditLogs(env, 150);
         return jsonResponse(
           {
-            logs: rows.results.map((l) => ({
-              id: String(l.id),
-              actorEmail: l.actor_email ? String(l.actor_email) : null,
-              action: String(l.action),
-              resourceType: String(l.resource_type),
-              resourceId: l.resource_id ? String(l.resource_id) : null,
+            logs: rows.map((l) => ({
+              id: l.id,
+              actorEmail: l.actor_email || null,
+              action: l.action,
+              resourceType: l.resource_type,
+              resourceId: l.resource_id || null,
               metadata: safeParseJsonObject(l.metadata_json),
-              createdAt: String(l.created_at),
+              createdAt: l.created_at,
             })),
           },
           200,
@@ -1588,41 +1309,30 @@ export default {
         const auth = await requireAdmin(request, env, cors, ['super_admin']);
         if (auth.response || !auth.admin) return auth.response!;
 
-        const rows = await env.DB.prepare(
-          `SELECT id, event_type, audience, template_key, reference_id, secondary_reference_id,
-                  recipient_masked, subject_redacted, provider_name, provider_message_id,
-                  status, attempt_count, last_error_code, last_error_summary,
-                  next_retry_at, sent_at, created_at
-           FROM email_notifications
-           ORDER BY created_at DESC
-           LIMIT 200`
-        ).all<Record<string, unknown>>();
-
+        const rows = await listNotificationLogs(env, 200);
         const emailConfig = loadServerEmailConfig(env);
         return jsonResponse(
           {
             emailEnabled: emailConfig.enabled,
             providerName: emailConfig.provider,
-            notifications: rows.results.map((n) => ({
-              id: String(n.id),
-              eventType: String(n.event_type),
-              audience: String(n.audience),
-              templateKey: String(n.template_key),
-              referenceId: String(n.reference_id),
-              secondaryReferenceId: n.secondary_reference_id
-                ? String(n.secondary_reference_id)
-                : null,
-              recipientMasked: String(n.recipient_masked),
-              subjectRedacted: String(n.subject_redacted),
-              providerName: String(n.provider_name),
-              providerMessageId: n.provider_message_id ? String(n.provider_message_id) : null,
-              status: String(n.status),
-              attemptCount: Number(n.attempt_count),
-              lastErrorCode: n.last_error_code ? String(n.last_error_code) : null,
-              lastErrorSummary: n.last_error_summary ? String(n.last_error_summary) : null,
-              nextRetryAt: n.next_retry_at ? String(n.next_retry_at) : null,
-              sentAt: n.sent_at ? String(n.sent_at) : null,
-              createdAt: String(n.created_at),
+            notifications: rows.map((n) => ({
+              id: n.id,
+              eventType: n.event_type,
+              audience: n.audience,
+              templateKey: n.template_key,
+              referenceId: n.reference_id,
+              secondaryReferenceId: n.secondary_reference_id || null,
+              recipientMasked: n.recipient_masked,
+              subjectRedacted: n.subject_redacted,
+              providerName: n.provider_name,
+              providerMessageId: n.provider_message_id || null,
+              status: n.status,
+              attemptCount: Number(n.attempt_count || '0'),
+              lastErrorCode: n.last_error_code || null,
+              lastErrorSummary: n.last_error_summary || null,
+              nextRetryAt: n.next_retry_at || null,
+              sentAt: n.sent_at || null,
+              createdAt: n.created_at,
             })),
           },
           200,
@@ -1664,20 +1374,11 @@ export default {
     env: WorkerEnv,
     ctx: WorkerExecutionContext
   ): Promise<void> {
+    if (!isGoogleStorageConfigured(env)) return;
+
     const cleanupAndRetry = async () => {
       await retryDueFailedNotifications(env, 25).catch(() => {});
-      await env.DB.prepare(
-        `DELETE FROM admin_sessions
-         WHERE expires_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-            OR revoked_at IS NOT NULL`
-      )
-        .run()
-        .catch(() => {});
-      const cutoffMs = Date.now() - 2 * 60 * 60_000;
-      await env.DB.prepare(`DELETE FROM rate_limits WHERE window_start_ms < ?`)
-        .bind(cutoffMs)
-        .run()
-        .catch(() => {});
+      await pruneExpiredSessionRevocations(env).catch(() => {});
     };
 
     ctx.waitUntil(cleanupAndRetry());

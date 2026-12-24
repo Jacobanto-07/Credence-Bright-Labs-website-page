@@ -1,9 +1,25 @@
 # Copy to `.dev.vars` (gitignored) for local `wrangler dev` testing.
-# Never commit `.dev.vars` or reuse local values in production.
+# Never commit `.dev.vars` or reuse local/dev credentials in production.
 
 ENVIRONMENT="development"
+STORAGE_BACKEND="google_drive_sheets"
 ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000"
 TURNSTILE_ENABLED="false"
+SESSION_SIGNING_SECRET="local-dev-session-signing-secret-change-me"
 ADMIN_BOOTSTRAP_SECRET="local-dev-bootstrap-secret-change-me"
 EMAIL_ENABLED="false"
 EMAIL_PROVIDER="disabled"
+
+# Dedicated test Google Drive / Sheets IDs (never use Credence TA360 IDs)
+GDRIVE_ROOT_FOLDER_ID=""
+GDRIVE_RESUMES_FOLDER_ID=""
+GDRIVE_SYSTEM_LOGS_FOLDER_ID=""
+GSHEET_HIRING_ENQUIRIES_ID=""
+GSHEET_CONTACT_ENQUIRIES_ID=""
+GSHEET_CANDIDATE_APPLICATIONS_ID=""
+GSHEET_EMAIL_LOGS_ID=""
+GSHEET_SYSTEM_LOGS_ID=""
+
+# Service Account secrets for local Worker testing
+GOOGLE_SERVICE_ACCOUNT_EMAIL=""
+GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY=""

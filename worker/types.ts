@@ -1,7 +1,5 @@
 import type {
-  D1Database,
   ExecutionContext,
-  R2Bucket,
   ScheduledController,
 } from '@cloudflare/workers-types';
 
@@ -11,8 +9,23 @@ export type WorkerExecutionContext = Pick<ExecutionContext, 'waitUntil'>;
 export type WorkerScheduledController = Pick<ScheduledController, 'cron' | 'scheduledTime'>;
 
 export interface WorkerEnv {
-  DB: D1Database;
-  RESUMES_BUCKET: R2Bucket;
+  // Primary Storage Backend: Google Drive + Google Sheets (isolated from Credence TA360)
+  STORAGE_BACKEND?: string;
+  GDRIVE_ROOT_FOLDER_ID?: string;
+  GDRIVE_RESUMES_FOLDER_ID?: string;
+  GDRIVE_SYSTEM_LOGS_FOLDER_ID?: string;
+  GSHEET_HIRING_ENQUIRIES_ID?: string;
+  GSHEET_CONTACT_ENQUIRIES_ID?: string;
+  GSHEET_CANDIDATE_APPLICATIONS_ID?: string;
+  GSHEET_EMAIL_LOGS_ID?: string;
+  GSHEET_SYSTEM_LOGS_ID?: string;
+
+  // Google Service Account Secrets (configure via `wrangler secret put`, never hardcode)
+  GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
+  GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?: string;
+
+  // Auth, Security & CORS
+  SESSION_SIGNING_SECRET?: string;
   ALLOWED_ORIGINS?: string;
   MAX_RESUME_BYTES?: string;
   TURNSTILE_ENABLED?: string;
@@ -20,6 +33,7 @@ export interface WorkerEnv {
   ADMIN_BOOTSTRAP_SECRET?: string;
   SESSION_TTL_HOURS?: string;
   ENVIRONMENT?: string;
+
   // Optional server-side transactional email configuration (never expose via VITE_*)
   EMAIL_ENABLED?: string;
   EMAIL_PROVIDER?: string;
@@ -46,4 +60,5 @@ export interface AuthenticatedAdmin {
   fullName: string;
   role: AdminRole;
   sessionId: string;
+  expiresAt: string;
 }
