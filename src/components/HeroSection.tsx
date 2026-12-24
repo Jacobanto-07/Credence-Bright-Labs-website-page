@@ -3,17 +3,15 @@ import { SITE_BRAND, SITE_IMAGES } from '../data/siteContent';
 import { SafeImage } from './SafeImage';
 
 interface HeroSectionProps {
-  onHireClick: () => void;
   onNavigateServices: () => void;
   onNavigateTa360: () => void;
-  onNavigateContact: () => void;
+  onPrefetch?: (id: string) => void;
 }
 
 export function HeroSection({
-  onHireClick,
   onNavigateServices,
   onNavigateTa360,
-  onNavigateContact,
+  onPrefetch,
 }: HeroSectionProps) {
   return (
     <section
@@ -59,27 +57,13 @@ export function HeroSection({
           <div className="animate-subtle-rise-delay-2 mt-6 sm:mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={onHireClick}
+              onMouseEnter={() => onPrefetch?.('recruitment-services')}
+              onFocus={() => onPrefetch?.('recruitment-services')}
+              onClick={onNavigateServices}
               className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-6 sm:px-7 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
             >
-              Hire Talent
-              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onNavigateServices}
-              className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/45 px-5 sm:px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 backdrop-blur-xs transition-colors duration-150 hover:bg-white/12 hover:border-white/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-            >
               Explore Services
-            </button>
-
-            <button
-              type="button"
-              onClick={onNavigateContact}
-              className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/22 bg-transparent px-5 py-3 text-sm font-semibold text-slate-100 whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:text-white hover:border-white/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-            >
-              Contact Us
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -88,6 +72,8 @@ export function HeroSection({
         <div className="mt-8 sm:mt-12 lg:mt-14 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-10 max-w-3xl">
           <button
             type="button"
+            onMouseEnter={() => onPrefetch?.('recruitment-services')}
+            onFocus={() => onPrefetch?.('recruitment-services')}
             onClick={onNavigateServices}
             className="group block pt-4 border-t border-white/18 hover:border-electric-400/80 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm cursor-pointer"
           >
@@ -95,7 +81,7 @@ export function HeroSection({
               01 · Core Practice
             </span>
             <p className="mt-1 font-display text-[15px] sm:text-base font-semibold text-white group-hover:text-blue-200 transition-colors">
-              Recruitment &amp; Talent Acquisition Services
+              Recruitment &amp; Talent Acquisition Consulting
             </p>
             <p className="mt-1 text-xs sm:text-[13px] text-slate-300/90 leading-relaxed">
               Permanent, executive, contract, and volume hiring across 18 industries.
@@ -104,6 +90,8 @@ export function HeroSection({
 
           <button
             type="button"
+            onMouseEnter={() => onPrefetch?.('our-technology')}
+            onFocus={() => onPrefetch?.('our-technology')}
             onClick={onNavigateTa360}
             className="group block pt-4 border-t border-white/18 hover:border-electric-400/80 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm cursor-pointer"
           >

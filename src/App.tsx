@@ -1,39 +1,64 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { VerticalsSection } from './components/VerticalsSection';
-import { IndustriesSection } from './components/IndustriesSection';
-import { WhySection } from './components/WhySection';
-import { ClosingCtaSection } from './components/ClosingCtaSection';
 import { Footer } from './components/Footer';
 
-const AboutPage = lazy(() =>
-  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
-);
-const ContactPage = lazy(() =>
-  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
-);
-const HireTalentPage = lazy(() =>
-  import('./pages/HireTalentPage').then((m) => ({ default: m.HireTalentPage }))
-);
-const IndustriesPage = lazy(() =>
-  import('./pages/IndustriesPage').then((m) => ({ default: m.IndustriesPage }))
-);
-const JobSeekersPage = lazy(() =>
-  import('./pages/JobSeekersPage').then((m) => ({ default: m.JobSeekersPage }))
-);
-const ServicesPage = lazy(() =>
-  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
-);
-const Ta360Page = lazy(() =>
-  import('./pages/Ta360Page').then((m) => ({ default: m.Ta360Page }))
-);
-const AdminPage = lazy(() =>
-  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
-);
-const LegalPage = lazy(() =>
-  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
-);
+const loadVerticalsSection = () =>
+  import('./components/VerticalsSection').then((m) => ({ default: m.VerticalsSection }));
+const loadIndustriesSection = () =>
+  import('./components/IndustriesSection').then((m) => ({ default: m.IndustriesSection }));
+const loadWhySection = () =>
+  import('./components/WhySection').then((m) => ({ default: m.WhySection }));
+const loadClosingCtaSection = () =>
+  import('./components/ClosingCtaSection').then((m) => ({ default: m.ClosingCtaSection }));
+
+const loadAboutPage = () =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }));
+const loadContactPage = () =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }));
+const loadHireTalentPage = () =>
+  import('./pages/HireTalentPage').then((m) => ({ default: m.HireTalentPage }));
+const loadIndustriesPage = () =>
+  import('./pages/IndustriesPage').then((m) => ({ default: m.IndustriesPage }));
+const loadJobSeekersPage = () =>
+  import('./pages/JobSeekersPage').then((m) => ({ default: m.JobSeekersPage }));
+const loadServicesPage = () =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }));
+const loadTa360Page = () =>
+  import('./pages/Ta360Page').then((m) => ({ default: m.Ta360Page }));
+const loadAdminPage = () =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }));
+const loadLegalPage = () =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }));
+
+const VerticalsSection = lazy(loadVerticalsSection);
+const IndustriesSection = lazy(loadIndustriesSection);
+const WhySection = lazy(loadWhySection);
+const ClosingCtaSection = lazy(loadClosingCtaSection);
+
+const AboutPage = lazy(loadAboutPage);
+const ContactPage = lazy(loadContactPage);
+const HireTalentPage = lazy(loadHireTalentPage);
+const IndustriesPage = lazy(loadIndustriesPage);
+const JobSeekersPage = lazy(loadJobSeekersPage);
+const ServicesPage = lazy(loadServicesPage);
+const Ta360Page = lazy(loadTa360Page);
+const AdminPage = lazy(loadAdminPage);
+const LegalPage = lazy(loadLegalPage);
+
+const ROUTE_PRELOADERS: Record<string, () => Promise<unknown>> = {
+  about: loadAboutPage,
+  industries: loadIndustriesPage,
+  'recruitment-services': loadServicesPage,
+  'our-technology': loadTa360Page,
+  contact: loadContactPage,
+  'hire-talent': loadHireTalentPage,
+  careers: loadJobSeekersPage,
+  admin: loadAdminPage,
+  privacy: loadLegalPage,
+  terms: loadLegalPage,
+  cookies: loadLegalPage,
+};
 
 type AppPage =
   | 'home'
@@ -81,7 +106,7 @@ const PAGE_SEO: Record<AppPage, { title: string; description: string }> = {
       'Contact Credence Bright Labs for employer hiring enquiries, career opportunities, or a walkthrough of the Credence TA360 recruitment platform.',
   },
   'hire-talent': {
-    title: "Let's Build Your Team | Credence Bright Labs",
+    title: 'Hire Talent — Partner With Our Recruitment Team | Credence Bright Labs',
     description:
       'Learn how Credence Bright Labs partners with employers for IT and non-IT recruitment consulting across industries.',
   },
@@ -203,6 +228,33 @@ export default function App() {
     canonical.href = canonicalHref;
   }, [currentPage]);
 
+  useEffect(() => {
+    if (currentPage !== 'home') return;
+    const warmHomeSections = () => {
+      void loadVerticalsSection();
+      void loadIndustriesSection();
+      void loadWhySection();
+      void loadClosingCtaSection();
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(warmHomeSections, { timeout: 1200 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warmHomeSections, 150);
+    return () => window.clearTimeout(timer);
+  }, [currentPage]);
+
+  const prefetchRoute = (targetId: string) => {
+    const loader = ROUTE_PRELOADERS[targetId];
+    if (loader) {
+      void loader();
+    }
+  };
+
   const navigateTo = (targetId: string, industryPreset?: string) => {
     const pageRouteMap: Record<string, { page: AppPage; hash: string }> = {
       about: { page: 'about', hash: '#/about' },
@@ -286,7 +338,7 @@ export default function App() {
         <Header
           activeSection={activeSection}
           onNavigate={(id) => navigateTo(id)}
-          onHireClick={() => navigateTo('hire-talent')}
+          onPrefetch={prefetchRoute}
         />
       )}
 
@@ -294,32 +346,33 @@ export default function App() {
         {currentPage === 'home' ? (
           <>
             <HeroSection
-              onHireClick={() => navigateTo('hire-talent')}
               onNavigateServices={() => navigateTo('recruitment-services')}
               onNavigateTa360={() => navigateTo('our-technology')}
-              onNavigateContact={() => navigateTo('contact')}
+              onPrefetch={prefetchRoute}
             />
 
-            <VerticalsSection
-              onHireClick={handleEnquiryAction}
-              onNavigateServices={() => navigateTo('recruitment-services')}
-              onNavigateTa360={() => navigateTo('our-technology')}
-            />
+            <Suspense fallback={<div className="min-h-[420px] bg-white" aria-hidden="true" />}>
+              <VerticalsSection
+                onHireClick={handleEnquiryAction}
+                onNavigateServices={() => navigateTo('recruitment-services')}
+                onNavigateTa360={() => navigateTo('our-technology')}
+              />
 
-            <IndustriesSection
-              onSelectIndustryInquiry={(industry) =>
-                navigateTo('hire-talent', industry)
-              }
-              onExploreAllIndustries={() => navigateTo('industries')}
-            />
+              <IndustriesSection
+                onSelectIndustryInquiry={(industry) =>
+                  navigateTo('hire-talent', industry)
+                }
+                onExploreAllIndustries={() => navigateTo('industries')}
+              />
 
-            <WhySection />
+              <WhySection />
 
-            <ClosingCtaSection
-              onDiscussClick={() => navigateTo('hire-talent')}
-              onNavigateTa360={() => navigateTo('our-technology')}
-              onNavigateContact={() => navigateTo('contact')}
-            />
+              <ClosingCtaSection
+                onDiscussClick={() => navigateTo('hire-talent')}
+                onNavigateTa360={() => navigateTo('our-technology')}
+                onNavigateContact={() => navigateTo('contact')}
+              />
+            </Suspense>
           </>
         ) : (
           <Suspense
@@ -348,14 +401,11 @@ export default function App() {
               <ServicesPage
                 onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
                 onNavigateIndustries={() => navigateTo('industries')}
-                onNavigateContact={() => navigateTo('contact')}
                 onHireClick={handleEnquiryAction}
               />
             ) : currentPage === 'ta360' ? (
               <Ta360Page
                 onNavigateHome={(sectionId) => navigateTo(sectionId ?? 'home')}
-                onNavigateContact={() => navigateTo('contact')}
-                onHireClick={handleEnquiryAction}
               />
             ) : currentPage === 'contact' ? (
               <ContactPage

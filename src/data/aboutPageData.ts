@@ -35,15 +35,15 @@ export const ABOUT_PAGE_CONTENT = {
   missionItems: [
     'Align every shortlist with real team, cultural, and commercial requirements.',
     'Support professionals through transparent communication across career moves.',
-    'Replace fragmented hiring spreadsheets with structured software workflows.',
+    'Deliver clear operational reporting and workflow discipline through Credence TA360.',
   ],
   approachHeadline:
     'Understand · Connect · Innovate',
   closingHeadline: 'Work With Credence Bright Labs',
   closingDescription:
-    'Explore our advisory services, review the Credence TA360 platform, or reach our Bangalore team directly.',
-  closingPrimaryCta: 'Explore Recruitment Services',
-  closingSecondaryCta: 'Contact Our Team',
+    'Partner with our Bangalore team for recruitment services or a Credence TA360 walkthrough.',
+  closingPrimaryCta: 'Explore Services',
+  closingSecondaryCta: 'Contact Us',
 } as const;
 
 export const CORE_VALUES: CoreValueItem[] = [

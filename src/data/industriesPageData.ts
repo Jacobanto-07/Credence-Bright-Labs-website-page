@@ -42,13 +42,13 @@ export interface DetailedIndustry {
 
 export const INDUSTRIES_PAGE_CONTENT = {
   heading: 'Industries We Serve',
-  headline: '18 Industry Practices.',
+  headline: 'Cross-Sector Recruitment Coverage',
   description:
     'Sector-focused talent acquisition informed by each industry’s technical benchmarks, commercial cycles, and regulatory environment.',
   closingCtaHeadline: 'Hiring Within a Specific Sector?',
   closingCtaDescription:
-    'Select your industry in our employer brief or review our recruitment service models.',
-  closingCtaButton: 'Submit Sector Requirement',
+    'Connect with our consultants to discuss sector benchmarks, role briefs, and hiring timelines.',
+  closingCtaButton: 'Explore Hire Talent',
 } as const;
 
 export const INDUSTRY_FILTER_TABS: {

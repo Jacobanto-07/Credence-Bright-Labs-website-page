@@ -234,8 +234,8 @@ export function AboutPage({
           </div>
           <div className="mt-8 sm:mt-10">
             <ExpandableSection
-              title={`Our Approach — ${ABOUT_PAGE_CONTENT.approachHeadline}`}
-              subtitle="Understand · Connect · Innovate: How we align hiring execution with practical technology."
+              title="Our Approach"
+              subtitle={`${ABOUT_PAGE_CONTENT.approachHeadline}: How we align hiring execution with practical technology.`}
             >
               <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
                 {APPROACH_PILLARS.map((pillar) => (

@@ -51,10 +51,10 @@ export const CONTACT_PAGE_CONTENT = {
   heading: 'Contact Us',
   heroHeadline: 'Get in Touch With Our Team',
   heroDescription:
-    'Reach our Whitefield, Bangalore office directly by email or phone regarding recruitment consulting, career opportunities, or Credence TA360.',
+    'Speak with our Whitefield, Bangalore team about talent acquisition consulting, open opportunities, or Credence TA360.',
   directHeadline: 'Start a Conversation Directly',
   directDescription:
-    'Connect directly with our team at Credence Bright Labs. Send an email via Gmail or call our Whitefield office to discuss hiring mandates, career opportunities, or Credence TA360.',
+    'Write to us directly through Gmail or call our Bangalore desk during business hours.',
 } as const;
 
 export const ENQUIRY_CATEGORIES: EnquiryCategory[] = [

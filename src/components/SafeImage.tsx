@@ -35,6 +35,28 @@ export function SafeImage({
     );
   }
 
+  const webpSrc = /^\/src\/assets\/images\/.+\.(jpe?g|png)$/i.test(src)
+    ? src.replace(/\.(jpe?g|png)$/i, '.webp')
+    : null;
+
+  if (webpSrc) {
+    return (
+      <picture className="contents">
+        <source srcSet={webpSrc} type="image/webp" />
+        <img
+          src={src}
+          alt={alt}
+          loading={loading}
+          decoding="async"
+          fetchPriority={fetchPriority}
+          referrerPolicy="no-referrer"
+          onError={() => setHasError(true)}
+          className={className}
+        />
+      </picture>
+    );
+  }
+
   return (
     <img
       src={src}

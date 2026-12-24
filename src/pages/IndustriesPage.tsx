@@ -143,15 +143,6 @@ export function IndustriesPage({
                 Explore All 18 Industries
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  onHireClick('Recruitment & Talent Acquisition Consulting')
-                }
-                className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-              >
-                Hire Talent
-              </button>
             </div>
           </div>
         </div>

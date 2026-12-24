@@ -58,34 +58,34 @@ export const SERVICES_PAGE_CONTENT = {
     'Delivery scope adapts to your internal HR capacity, hiring volume, and organisational maturity.',
   closingHeadline: 'Ready to Scope a Requirement?',
   closingDescription:
-    'Share role specifications, location preferences, and hiring timelines using our structured employer brief.',
-  closingCta: 'Submit Hiring Requirements',
+    'Connect with our consulting team to align on role specifications, locations, and hiring timelines.',
+  closingCta: 'Explore Hire Talent',
 } as const;
 
 export const RECRUITMENT_SERVICE_CARDS: RecruitmentServiceCard[] = [
   {
     number: '01',
-    id: 'it-recruitment',
-    title: 'IT Recruitment',
-    description:
-      'Targeted sourcing for software engineers, cloud specialists, data professionals, cybersecurity experts, and digital product leaders.',
-    icon: 'code',
-  },
-  {
-    number: '02',
-    id: 'non-it-recruitment',
-    title: 'Non-IT Recruitment',
-    description:
-      'Structured hiring across sales, finance, HR, operations, manufacturing, logistics, healthcare, and corporate business functions.',
-    icon: 'briefcase',
-  },
-  {
-    number: '03',
     id: 'permanent-staffing',
     title: 'Permanent Staffing',
     description:
       'End-to-end talent acquisition focused on long-term organisational fit, role alignment, and dependable retention across full-time mandates.',
     icon: 'user-check',
+  },
+  {
+    number: '02',
+    id: 'executive-search',
+    title: 'Executive Search',
+    description:
+      'Discreet, research-driven search for C-suite executives, business heads, and high-impact decision-makers shaping company direction.',
+    icon: 'search',
+  },
+  {
+    number: '03',
+    id: 'leadership-hiring',
+    title: 'Leadership Hiring',
+    description:
+      'Identifying functional directors, VPs, and department heads with the strategic maturity and execution capability to lead growing teams.',
+    icon: 'award',
   },
   {
     number: '04',
@@ -97,22 +97,6 @@ export const RECRUITMENT_SERVICE_CARDS: RecruitmentServiceCard[] = [
   },
   {
     number: '05',
-    id: 'executive-search',
-    title: 'Executive Search',
-    description:
-      'Discreet, research-driven search for C-suite executives, business heads, and high-impact decision-makers shaping company direction.',
-    icon: 'search',
-  },
-  {
-    number: '06',
-    id: 'leadership-hiring',
-    title: 'Leadership Hiring',
-    description:
-      'Identifying functional directors, VPs, and department heads with the strategic maturity and execution capability to lead growing teams.',
-    icon: 'award',
-  },
-  {
-    number: '07',
     id: 'bulk-volume-hiring',
     title: 'Bulk & Volume Hiring',
     description:
@@ -120,7 +104,15 @@ export const RECRUITMENT_SERVICE_CARDS: RecruitmentServiceCard[] = [
     icon: 'users',
   },
   {
-    number: '08',
+    number: '06',
+    id: 'talent-acquisition-consulting',
+    title: 'Talent Acquisition Consulting',
+    description:
+      'Practical advisory on hiring process design, role scoping, market mapping, and recruitment workflow structure supported by Credence TA360.',
+    icon: 'compass',
+  },
+  {
+    number: '07',
     id: 'campus-recruitment',
     title: 'Campus Recruitment',
     description:
@@ -128,64 +120,48 @@ export const RECRUITMENT_SERVICE_CARDS: RecruitmentServiceCard[] = [
     icon: 'graduation-cap',
   },
   {
+    number: '08',
+    id: 'specialist-niche-recruitment',
+    title: 'Specialist & Niche Recruitment',
+    description:
+      'Focused headhunting for scarce technical, engineering, regulatory, and hard-to-fill industry mandates.',
+    icon: 'target',
+  },
+  {
     number: '09',
     id: 'sales-bd-hiring',
-    title: 'Sales & Business Development Hiring',
+    title: 'Sales & Commercial Hiring',
     description:
       'Revenue-focused hiring for enterprise account executives, regional sales managers, channel leads, and commercial growth specialists.',
     icon: 'trending-up',
   },
-  {
-    number: '10',
-    id: 'specialist-niche-recruitment',
-    title: 'Specialist & Niche Recruitment',
-    description:
-      'Focused headhunting for scarce skill sets, emerging domains, regulatory roles, and hard-to-fill industry mandates.',
-    icon: 'target',
-  },
-  {
-    number: '11',
-    id: 'technical-recruitment',
-    title: 'Technical Recruitment',
-    description:
-      'Domain-aware evaluation across both software engineering and core industrial, electrical, mechanical, and quality engineering disciplines.',
-    icon: 'cpu',
-  },
-  {
-    number: '12',
-    id: 'talent-acquisition-consulting',
-    title: 'Talent Acquisition Consulting',
-    description:
-      'Practical advisory on hiring process design, role scoping, market mapping, and recruitment workflow structure supported by Credence TA360.',
-    icon: 'compass',
-  },
 ];
 
 export const IT_CAPABILITIES: RecruitmentDomainItem[] = [
-  { number: '01', name: 'Software Development' },
-  { number: '02', name: 'Full Stack Development' },
-  { number: '03', name: 'Frontend & Backend Development' },
+  { number: '01', name: 'Full-Stack & Software Engineering' },
+  { number: '02', name: 'Frontend & UI Engineering' },
+  { number: '03', name: 'Backend & API Systems' },
   { number: '04', name: 'DevOps & Cloud' },
   { number: '05', name: 'Data Engineering & Analytics' },
   { number: '06', name: 'AI & Machine Learning' },
   { number: '07', name: 'Cybersecurity' },
-  { number: '08', name: 'QA & Testing' },
+  { number: '08', name: 'QA & Test Automation' },
   { number: '09', name: 'IT Infrastructure' },
   { number: '10', name: 'Product Management' },
 ];
 
 export const NON_IT_CAPABILITIES: RecruitmentDomainItem[] = [
-  { number: '01', name: 'Sales & Marketing' },
-  { number: '02', name: 'Human Resources' },
-  { number: '03', name: 'Finance & Accounting' },
-  { number: '04', name: 'Banking & Financial Services' },
-  { number: '05', name: 'Operations & Administration' },
-  { number: '06', name: 'Supply Chain & Logistics' },
-  { number: '07', name: 'Manufacturing & Production' },
-  { number: '08', name: 'Quality & Engineering' },
-  { number: '09', name: 'Retail & Store Operations' },
-  { number: '10', name: 'Customer Support' },
-  { number: '11', name: 'Business Development' },
+  { number: '01', name: 'Sales & Business Development' },
+  { number: '02', name: 'Marketing & Brand Growth' },
+  { number: '03', name: 'Human Resources' },
+  { number: '04', name: 'Finance & Accounting' },
+  { number: '05', name: 'Banking & Financial Services' },
+  { number: '06', name: 'Operations & Administration' },
+  { number: '07', name: 'Supply Chain & Logistics' },
+  { number: '08', name: 'Manufacturing & Production' },
+  { number: '09', name: 'Quality & Core Engineering' },
+  { number: '10', name: 'Retail & Store Operations' },
+  { number: '11', name: 'Customer Support' },
   { number: '12', name: 'Senior Management & Leadership' },
 ];
 

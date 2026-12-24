@@ -245,19 +245,11 @@ export function VerticalsSection({
             </div>
 
             {/* Right: Framed TA360 Product Interface Preview (visually distinct from consulting photography) */}
-            <div className="lg:col-span-6 flex flex-col justify-center gap-4">
+            <div className="lg:col-span-6 flex flex-col justify-center gap-3">
               <Ta360DashboardMockup variant="hero" />
-              <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-400">
-                <span>Product preview showing fictional sample data</span>
-                <button
-                  type="button"
-                  onClick={onNavigateTa360}
-                  className="group inline-flex items-center gap-1 font-semibold text-blue-300 hover:text-white transition-colors cursor-pointer"
-                >
-                  <span>Open full interactive tour</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-                </button>
-              </div>
+              <p className="px-1 text-xs text-slate-400">
+                Product preview showing illustrative sample data
+              </p>
             </div>
           </div>
         </div>

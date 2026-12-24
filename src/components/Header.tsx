@@ -6,10 +6,10 @@ import { NAV_ITEMS } from '../data/siteContent';
 interface HeaderProps {
   activeSection: string;
   onNavigate: (id: string) => void;
-  onHireClick: () => void;
+  onPrefetch?: (id: string) => void;
 }
 
-export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) {
+export function Header({ activeSection, onNavigate, onPrefetch }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -87,6 +87,8 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
                 <a
                   key={item.id}
                   href={item.href}
+                  onMouseEnter={() => onPrefetch?.(item.id)}
+                  onFocus={() => onPrefetch?.(item.id)}
                   onClick={(e) => handleNavClick(e, item.id)}
                   className={`group relative py-1.5 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm ${
                     isActive
@@ -106,28 +108,8 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
             })}
           </nav>
 
-          {/* Zone 3: Prominent Contact Us & Hire Talent CTAs */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <a
-              href="#/contact"
-              onClick={(e) => handleNavClick(e, 'contact')}
-              className={`hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-md border px-4 py-2 text-[13px] xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 ${
-                activeSection === 'contact'
-                  ? 'border-electric-400 bg-white/12 text-white'
-                  : 'border-white/28 bg-white/5 text-white hover:bg-white/12 hover:border-white/50'
-              }`}
-            >
-              Contact Us
-            </a>
-
-            <button
-              type="button"
-              onClick={onHireClick}
-              className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-md bg-electric-600 px-4 xl:px-5 py-2 text-[13px] xl:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-            >
-              Hire Talent
-            </button>
-
+          {/* Zone 3: Mobile menu toggle */}
+          <div className="flex items-center lg:hidden shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -152,27 +134,6 @@ export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) 
             aria-label="Mobile navigation"
             className="flex flex-col px-5 py-6 max-w-md mx-auto"
           >
-            <div className="grid grid-cols-2 gap-3 pb-6 border-b border-white/12">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onHireClick();
-                }}
-                className="inline-flex min-h-[46px] items-center justify-center rounded-md bg-electric-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-              >
-                Hire Talent
-              </button>
-
-              <a
-                href="#/contact"
-                onClick={(e) => handleNavClick(e, 'contact')}
-                className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/28 bg-white/6 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
-              >
-                Contact Us
-              </a>
-            </div>
-
             {[
               ...NAV_ITEMS,
               { label: 'Careers & Job Opportunities', href: '#/careers', id: 'careers' },

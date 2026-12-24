@@ -34,14 +34,10 @@ const FEATURE_ICON_MAP: Record<Ta360FeatureIconKey, LucideIcon> = {
 
 interface Ta360PageProps {
   onNavigateHome: (sectionId?: string) => void;
-  onNavigateContact: () => void;
-  onHireClick: (vertical?: string, industry?: string) => void;
 }
 
 export function Ta360Page({
   onNavigateHome,
-  onNavigateContact,
-  onHireClick,
 }: Ta360PageProps) {
   const scrollToSection = (id: string) => {
     document
@@ -86,10 +82,11 @@ export function Ta360Page({
               {/* Product Brand Lockup */}
               <div className="inline-flex items-center gap-3 mb-4">
                 <img
-                  src="/assets/aistudio/credence_ta360_mark_blue.png"
+                  src="/assets/aistudio/credence_ta360_mark_blue.webp"
                   alt="Credence TA360 logo"
                   width={34}
                   height={34}
+                  decoding="async"
                   className="h-9 w-9 object-contain shrink-0"
                 />
                 <span className="font-display text-sm sm:text-base font-bold tracking-[0.08em] text-white">
@@ -117,14 +114,6 @@ export function Ta360Page({
                 >
                   Explore TA360
                   <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onNavigateContact}
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-                >
-                  Contact Us
                 </button>
 
                 <a
@@ -162,24 +151,6 @@ export function Ta360Page({
             <p className="mt-4 text-[15px] sm:text-[17px] leading-[1.68] text-ink-600">
               {TA360_PAGE_CONTENT.overviewDescription}
             </p>
-          </div>
-
-          <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-b border-slate-200 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-            {[
-              { label: '01', title: 'Recruitment Requirements' },
-              { label: '02', title: 'Recruiter Management' },
-              { label: '03', title: 'Daily Hiring Activities' },
-              { label: '04', title: 'Performance Monitoring' },
-            ].map((item) => (
-              <div key={item.label} className="py-5 sm:px-6 sm:first:pl-0 sm:last:pr-0">
-                <span className="font-display text-xs font-bold text-electric-600 tabular-nums">
-                  {item.label}
-                </span>
-                <p className="mt-1 font-display text-base font-semibold text-navy-900">
-                  {item.title}
-                </p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -267,7 +238,7 @@ export function Ta360Page({
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10 space-y-4">
           <ExpandableSection
             title={TA360_PAGE_CONTENT.audienceHeadline}
-            subtitle="Internal HR & TA Teams · Recruitment Agencies · Hiring Managers · TA Leaders · Business Leadership"
+            subtitle="Recruitment Consultancies · Corporate TA Teams · Recruitment Managers · Staffing Companies · Growing Businesses"
           >
             <div className="divide-y divide-slate-200">
               {TA360_AUDIENCES.map((item) => (
@@ -293,7 +264,7 @@ export function Ta360Page({
 
           <ExpandableSection
             title={TA360_PAGE_CONTENT.benefitsHeadline}
-            subtitle="Centralised Visibility · Faster Coordination · Clear Recruiter Targets · Data-Driven Decisions"
+            subtitle="Fewer Manual Updates · Clear Daily Accountability · Audit-Ready History · Faster Leadership Reviews"
           >
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
               {TA360_BENEFITS.map((benefit) => (
@@ -335,26 +306,6 @@ export function Ta360Page({
             <p className="mt-5 max-w-xl text-base sm:text-[17px] leading-[1.68] text-slate-200/95">
               {TA360_PAGE_CONTENT.closingDescription}
             </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => onHireClick('Credence TA360 Platform Inquiry')}
-                className="group inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-              >
-                {TA360_PAGE_CONTENT.closingPrimaryCta}
-                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-              </button>
-
-              <a
-                href="https://ta360.credencebrightlabs.in/login"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-md border border-white/30 bg-navy-950/35 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
-              >
-                {TA360_PAGE_CONTENT.closingSecondaryCta}
-              </a>
-            </div>
           </div>
         </div>
       </section>

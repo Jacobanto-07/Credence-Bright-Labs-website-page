@@ -72,16 +72,14 @@ export const TA360_PAGE_CONTENT = {
     'Credence TA360 connects daily sourcing work with leadership reporting without relying on disconnected spreadsheets.',
   showcaseHeadline: 'Inside Credence TA360',
   showcaseDescription:
-    'Switch through the workspace tabs below to preview requirement tracking, team targets, activity logs, and MIS views using fictional sample data.',
+    'Switch through the workspace tabs below to preview requirement tracking, team targets, activity logs, and MIS views.',
   audienceHeadline: 'Who Uses Credence TA360',
   audienceDescription:
     'Designed for recruitment teams requiring structured workflows, daily accountability, and clear administrative controls.',
   benefitsHeadline: 'Operational Outcomes',
-  closingHeadline: 'Schedule a Product Walkthrough',
+  closingHeadline: 'Schedule a Product Walkthrough today',
   closingDescription:
     'See how Credence TA360 fits your team structure, reporting cadence, and recruiter workflows.',
-  closingPrimaryCta: 'Contact Us for TA360',
-  closingSecondaryCta: 'TA360 Login',
 } as const;
 
 export const TA360_CORE_FEATURES: Ta360Feature[] = [

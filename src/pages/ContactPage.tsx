@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   Briefcase,
-  CheckCircle2,
   ChevronRight,
   Cpu,
   ExternalLink,
@@ -37,24 +36,6 @@ const INFO_ICON_MAP = {
   phone: Phone,
   address: MapPin,
 } as const;
-
-const EMAIL_TOPICS = [
-  {
-    title: 'Employer Hiring Mandates',
-    description:
-      'Share open roles, team size, target locations, and timelines for IT or non-IT recruitment support.',
-  },
-  {
-    title: 'Careers & Professional Opportunities',
-    description:
-      'Introduce your background, core domain, and preferred locations when connecting about roles.',
-  },
-  {
-    title: 'Credence TA360 Enquiries',
-    description:
-      'Request a walkthrough or product conversation for your internal talent acquisition or agency team.',
-  },
-] as const;
 
 export function ContactPage({
   onNavigateHome,
@@ -207,31 +188,6 @@ export function ContactPage({
                   .
                 </p>
               </div>
-
-              {/* Structured Guidance on How Our Team Can Help */}
-              <div className="mt-8 space-y-4">
-                <h3 className="font-display text-base font-semibold text-navy-900">
-                  How We Can Assist You
-                </h3>
-                <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
-                  {EMAIL_TOPICS.map((topic) => (
-                    <div key={topic.title} className="flex items-start gap-3 py-4">
-                      <CheckCircle2
-                        className="h-4.5 w-4.5 text-electric-600 shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="font-display text-sm font-semibold text-navy-900">
-                          {topic.title}
-                        </p>
-                        <p className="mt-1 text-sm leading-[1.6] text-ink-600">
-                          {topic.description}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {/* Direct Contact Information Column */}
@@ -244,8 +200,7 @@ export function ContactPage({
                   Direct Details
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-ink-500">
-                  Reach the Credence Bright Labs team directly by email, phone,
-                  or at our Bangalore office.
+                  Official contact details for our Bangalore office.
                 </p>
 
                 <dl className="mt-7 divide-y divide-slate-200 border-t border-b border-slate-200">
@@ -289,17 +244,6 @@ export function ContactPage({
                     );
                   })}
                 </dl>
-
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    onClick={onNavigateTa360}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900 hover:text-electric-600 transition-colors cursor-pointer"
-                  >
-                    Explore Credence TA360
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
               </div>
             </aside>
           </div>

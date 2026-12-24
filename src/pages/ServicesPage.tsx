@@ -46,14 +46,12 @@ const SERVICE_ICON_MAP: Record<ServiceIconKey, LucideIcon> = {
 interface ServicesPageProps {
   onNavigateHome: (sectionId?: string) => void;
   onNavigateIndustries: () => void;
-  onNavigateContact: () => void;
   onHireClick: (vertical?: string, industry?: string) => void;
 }
 
 export function ServicesPage({
   onNavigateHome,
   onNavigateIndustries,
-  onNavigateContact,
   onHireClick,
 }: ServicesPageProps) {
   const primaryServices = RECRUITMENT_SERVICE_CARDS.slice(0, 6);
@@ -110,27 +108,6 @@ export function ServicesPage({
             <p className="mt-4 max-w-2xl text-[15px] sm:text-[17px] leading-[1.65] text-slate-200/95">
               {SERVICES_PAGE_CONTENT.heroDescription}
             </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <button
-                type="button"
-                onClick={() =>
-                  onHireClick('Recruitment & Talent Acquisition Consulting')
-                }
-                className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-6 sm:px-7 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-              >
-                Hire Talent
-                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onNavigateContact}
-                className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 backdrop-blur-xs transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-              >
-                Contact Us
-              </button>
-            </div>
           </div>
 
           {/* Quiet internal jump anchors */}
@@ -175,8 +152,8 @@ export function ServicesPage({
               </h2>
             </div>
             <p className="text-sm text-ink-600 max-w-sm">
-              12 structured service lines covering specialist mandates, executive
-              appointments, and workforce expansion.
+              Nine structured service lines covering permanent, leadership,
+              contract, and volume hiring.
             </p>
           </div>
 
@@ -229,7 +206,7 @@ export function ServicesPage({
           <div className="mt-7 sm:mt-8">
             <ExpandableSection
               title={`Explore ${specialisedServices.length} Specialised Hiring Services`}
-              subtitle="Bulk & Volume Hiring · Campus & Freshers · Talent Mapping · Niche Skill Hiring · Leadership Advisory · RPO"
+              subtitle="Campus Recruitment · Specialist & Niche Recruitment · Sales & Commercial Hiring"
             >
               <div className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
                 {specialisedServices.map((service) => {

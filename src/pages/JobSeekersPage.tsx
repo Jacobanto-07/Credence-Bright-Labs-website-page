@@ -96,15 +96,6 @@ export function JobSeekersPage({
                 <span>Explore Opportunities</span>
                 <ArrowDown className="h-4 w-4 transition-transform duration-150 group-hover:translate-y-0.5" aria-hidden="true" />
               </button>
-
-              <button
-                type="button"
-                onClick={onNavigateContact}
-                className="group inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer whitespace-nowrap"
-              >
-                <span>Contact Us</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-              </button>
             </div>
           </div>
         </div>
@@ -125,43 +116,24 @@ export function JobSeekersPage({
                 Connect With Our Recruitment Team
               </p>
               <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-[1.12] tracking-[-0.02em] text-navy-900">
-                Interested in Working With Us or Exploring Roles?
+                Interested in Exploring Roles?
               </h2>
               <p className="mt-3 text-[15px] sm:text-base leading-[1.68] text-ink-600 max-w-2xl">
                 We recruit specialists and leaders across 18 industries for
                 partner organisations, as well as roles within Credence Bright
-                Labs. Reach out through our Contact Us page or write directly to
-                our office with your background details.
+                Labs. Visit our Contact Us page to email our recruitment desk
+                with your target function, location preference, and experience summary.
               </p>
 
-              <div className="mt-8 rounded-2xl border border-slate-200 bg-surface-50 p-7 sm:p-8">
-                <h3 className="font-display text-lg font-bold text-navy-900">
-                  How to Reach Us Regarding Opportunities
-                </h3>
-                <p className="mt-2 text-sm leading-[1.68] text-ink-600">
-                  Use our single Contact Us page to share your target function,
-                  preferred location, and experience summary—or email our
-                  recruitment desk directly.
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={onNavigateContact}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white hover:bg-electric-500 transition-colors cursor-pointer"
-                  >
-                    <span>Go to Contact Us</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-
-                  <a
-                    href={COMPANY_CONTACT.emailHref}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-navy-900 hover:bg-surface-50 transition-colors"
-                  >
-                    <Mail className="h-4 w-4 text-electric-600" aria-hidden="true" />
-                    <span>{COMPANY_CONTACT.email}</span>
-                  </a>
-                </div>
+              <div className="mt-7">
+                <button
+                  type="button"
+                  onClick={onNavigateContact}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white hover:bg-electric-500 transition-colors cursor-pointer"
+                >
+                  <span>Go to Contact Us</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
             </div>
 

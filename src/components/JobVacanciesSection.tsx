@@ -43,11 +43,10 @@ export function JobVacanciesSection({
             Active Openings
           </p>
           <h2 className="mt-2.5 font-display headline-balance text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-[1.12] tracking-[-0.02em] text-navy-900">
-            Explore Job Opportunities.
+            Explore Job Opportunities
           </h2>
           <p className="mt-3 text-[15px] sm:text-base leading-[1.65] text-ink-600">
-            Browse published opportunities across client mandates or contact our
-            recruitment team directly regarding upcoming roles.
+            Filter active client mandates below or connect with our team regarding upcoming openings.
           </p>
         </div>
 
@@ -71,8 +70,8 @@ export function JobVacanciesSection({
                 No Active Vacancies Currently Listed
               </h3>
               <p className="mt-3 mx-auto max-w-xl text-[15px] leading-[1.7] text-ink-600">
-                No active vacancies are currently published online. Connect with
-                our recruitment team via the Contact Us page.
+                Published openings will appear here when available. Reach our
+                recruitment desk via the Contact Us page to share your background.
               </p>
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <button

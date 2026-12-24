@@ -77,9 +77,12 @@ export function Ta360DashboardMockup({
           <div className="hidden sm:flex flex-col bg-navy-900 text-slate-300 p-3.5 border-r border-white/10">
             <div className="flex items-center gap-2 font-display text-xs font-bold tracking-wider text-white mb-5 px-2">
               <img
-                src="/assets/aistudio/credence_ta360_mark_blue.png"
+                src="/assets/aistudio/credence_ta360_mark_blue.webp"
                 alt=""
                 aria-hidden="true"
+                width={16}
+                height={16}
+                decoding="async"
                 className="h-4 w-4 object-contain shrink-0"
               />
               <span>TA360</span>
@@ -236,9 +239,12 @@ export function Ta360DashboardMockup({
             <div className="px-3 pb-4 mb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <img
-                  src="/assets/aistudio/credence_ta360_mark_blue.png"
+                  src="/assets/aistudio/credence_ta360_mark_blue.webp"
                   alt=""
                   aria-hidden="true"
+                  width={20}
+                  height={20}
+                  decoding="async"
                   className="h-5 w-5 object-contain shrink-0"
                 />
                 <p className="font-display text-sm font-bold tracking-[0.06em] text-white">

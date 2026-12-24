@@ -74,6 +74,8 @@ export const SITE_BRAND = {
   },
 } as const;
 
+export const TOTAL_INDUSTRY_PRACTICES = 18;
+
 export const SITE_IMAGES = {
   hero: '/src/assets/images/hero_talent_enterprise_1798041400464.jpg',
   consulting: '/src/assets/images/vertical_consulting_1798041401713.jpg',
@@ -103,6 +105,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Services', href: '#/services', id: 'recruitment-services' },
   { label: 'Industries', href: '#/industries', id: 'industries' },
   { label: 'Credence TA360', href: '#/ta360', id: 'our-technology' },
+  { label: 'Contact Us', href: '#/contact', id: 'contact' },
 ];
 
 export const CONSULTING_CAPABILITIES: ServiceCapability[] = [
@@ -206,7 +209,7 @@ export const TA360_MODULES: PlatformModule[] = [
 export const FEATURED_INDUSTRIES: IndustryItem[] = [
   {
     id: 'it-digital',
-    name: 'Information Technology & Digital',
+    name: 'Information Technology & Software',
     group: 'it',
     categoryLabel: 'IT & Digital',
     summary:
@@ -217,7 +220,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
   },
   {
     id: 'engineering-manufacturing',
-    name: 'Engineering & Manufacturing',
+    name: 'Manufacturing & Industrial',
     group: 'non-it',
     categoryLabel: 'Industrial & Core',
     summary:
@@ -239,7 +242,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
   },
   {
     id: 'healthcare',
-    name: 'Healthcare & Life Sciences',
+    name: 'Healthcare & Pharmaceuticals',
     group: 'non-it',
     categoryLabel: 'Healthcare',
     summary:
@@ -248,7 +251,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
   },
   {
     id: 'supply-chain',
-    name: 'Supply Chain & Logistics',
+    name: 'Logistics & Supply Chain',
     group: 'non-it',
     categoryLabel: 'Operations',
     summary:
@@ -257,7 +260,7 @@ export const FEATURED_INDUSTRIES: IndustryItem[] = [
   },
   {
     id: 'commercial-saas',
-    name: 'SaaS, Cloud & Enterprise Software',
+    name: 'SaaS & Technology Products',
     group: 'it',
     categoryLabel: 'IT & Digital',
     summary:

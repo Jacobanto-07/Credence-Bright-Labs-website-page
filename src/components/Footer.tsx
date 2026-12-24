@@ -10,8 +10,8 @@ interface FooterProps {
 const FOOTER_NAV_LINKS: { label: string; id: string; href: string }[] = [
   { label: 'Home', id: 'home', href: '#home' },
   { label: 'About Us', id: 'about', href: '#/about' },
-  { label: 'Recruitment Services', id: 'recruitment-services', href: '#/services' },
-  { label: 'Industries We Serve', id: 'industries', href: '#/industries' },
+  { label: 'Services', id: 'recruitment-services', href: '#/services' },
+  { label: 'Industries', id: 'industries', href: '#/industries' },
   { label: 'Credence TA360', id: 'our-technology', href: '#/ta360' },
   { label: 'Contact Us', id: 'contact', href: '#/contact' },
 ];
@@ -42,8 +42,7 @@ export function Footer({ onNavigate }: FooterProps) {
               {SITE_BRAND.tagline}
             </p>
             <p className="mt-2 text-xs sm:text-sm leading-[1.6] text-slate-400 max-w-xs">
-              IT &amp; non-IT recruitment consulting paired with our Credence TA360
-              recruitment platform.
+              IT &amp; non-IT recruitment consulting paired with Credence TA360.
             </p>
           </div>
 
@@ -67,31 +66,13 @@ export function Footer({ onNavigate }: FooterProps) {
             </ul>
           </div>
 
-          {/* Business Verticals & Actions */}
+          {/* Employers & Careers */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-sm font-semibold text-white">
-              Business Verticals
+              Opportunities
             </h3>
             <ul className="mt-3 space-y-2 text-xs sm:text-sm">
               <li>
-                <a
-                  href="#/services"
-                  onClick={(e) => handleLink(e, 'recruitment-services')}
-                  className="inline-block py-0.5 rounded-sm text-slate-400 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
-                >
-                  Recruitment &amp; Talent Acquisition Consulting
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#/ta360"
-                  onClick={(e) => handleLink(e, 'our-technology')}
-                  className="inline-block py-0.5 rounded-sm text-slate-400 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
-                >
-                  Recruitment Technology – Credence TA360
-                </a>
-              </li>
-              <li className="pt-1">
                 <a
                   href="#/hire-talent"
                   onClick={(e) => handleLink(e, 'hire-talent')}

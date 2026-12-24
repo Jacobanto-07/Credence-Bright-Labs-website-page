@@ -69,7 +69,7 @@ export function HireTalentPage({
             alt="Recruitment consultants reviewing hiring strategy with a business leader inside a corporate boardroom"
             loading="eager"
             fetchPriority="high"
-            fallbackLabel="Let's Build Your Team"
+            fallbackLabel="Partner With Our Recruitment Team"
             className="h-full w-full object-cover object-center opacity-35"
           />
           <div
@@ -101,7 +101,7 @@ export function HireTalentPage({
               Talent Acquisition Partner
             </p>
             <h1 className="mt-3 font-display headline-balance text-[clamp(2rem,4.3vw,3.4rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
-              Let&apos;s Build Your Team.
+              Partner With Our Recruitment Team.
             </h1>
             <p className="mt-4 max-w-2xl text-[15px] sm:text-[17px] leading-[1.65] text-slate-200/95">
               Partner with Credence Bright Labs for permanent, leadership,
@@ -111,17 +111,8 @@ export function HireTalentPage({
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
-                onClick={onNavigateContact}
-                className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-6 sm:px-7 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
-              >
-                <span>Contact Us to Hire</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
                 onClick={onNavigateServices}
-                className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+                className="inline-flex min-h-[46px] items-center justify-center rounded-md bg-electric-600 px-6 sm:px-7 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
               >
                 Explore Services
               </button>
@@ -141,8 +132,8 @@ export function HireTalentPage({
                   <strong className="font-semibold text-electric-600">
                     {initialIndustry}
                   </strong>
-                  . Use the Contact Us button below to discuss mandates in this
-                  industry.
+                  . Use the Go to Contact Us button below to discuss mandates in
+                  this industry.
                 </div>
               )}
 
@@ -226,13 +217,6 @@ export function HireTalentPage({
                     <span>Go to Contact Us</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <a
-                    href={COMPANY_CONTACT.emailHref}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
-                  >
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                    <span>{COMPANY_CONTACT.email}</span>
-                  </a>
                 </div>
               </div>
             </div>

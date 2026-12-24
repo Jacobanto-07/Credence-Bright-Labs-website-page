@@ -52,7 +52,7 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
       {
         heading: '4. Your Rights & Contact',
         paragraphs: [
-          'You may request access, correction, or deletion of personal contact details shared with our team. Reach us directly for privacy inquiries:',
+          'You may request access, correction, or deletion of personal contact details shared with our team. Reach us directly for privacy enquiries:',
         ],
         showContactLinks: true,
       },
@@ -68,7 +68,7 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
         heading: '1. Use of This Website',
         paragraphs: [
           `This website provides corporate information about ${SITE_BRAND.displayName}, our multi-industry recruitment and talent acquisition consulting services, and our proprietary recruitment management platform, Credence TA360.`,
-          'You agree to use this website lawfully and not to attempt unauthorized access, automated scraping, or disruption of site availability.',
+          'You agree to use this website lawfully and not to attempt unauthorised access, automated scraping, or disruption of site availability.',
         ],
       },
       {
@@ -87,7 +87,7 @@ const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentContent> = {
       {
         heading: '4. Intellectual Property',
         paragraphs: [
-          `All branding, logos, layout designs, copy, and product presentation materials on this website belong to ${SITE_BRAND.displayName} unless otherwise noted. Unauthorized reproduction or misuse of brand assets is prohibited.`,
+          `All branding, logos, layout designs, copy, and product presentation materials on this website belong to ${SITE_BRAND.displayName} unless otherwise noted. Unauthorised reproduction or misuse of brand assets is prohibited.`,
         ],
       },
       {
@@ -240,7 +240,7 @@ export function LegalPage({
 
               <p className="pt-6 border-t border-slate-200 text-xs leading-relaxed text-ink-500">
                 Note: These policy drafts describe the current website architecture
-                and are intended to be reviewed and finalized with your official
+                and are intended to be reviewed and finalised with your official
                 registered corporate entity details and legal counsel prior to
                 commercial launch.
               </p>

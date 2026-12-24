@@ -3,9 +3,9 @@ import { ArrowRight } from 'lucide-react';
 import {
   FEATURED_INDUSTRIES,
   SITE_BRAND,
+  TOTAL_INDUSTRY_PRACTICES,
   type IndustryItem,
 } from '../data/siteContent';
-import { DETAILED_INDUSTRIES } from '../data/industriesPageData';
 import { SafeImage } from './SafeImage';
 
 type SectorFilter = 'all' | 'it' | 'non-it';
@@ -172,7 +172,7 @@ export function IndustriesSection({
         <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 sm:pt-8 border-t border-slate-200">
           <p className="text-sm text-ink-600">
             Showing {visibleIndustries.length} featured sectors across{' '}
-            {DETAILED_INDUSTRIES.length} industry practices
+            {TOTAL_INDUSTRY_PRACTICES} industry practices
           </p>
 
           <button
