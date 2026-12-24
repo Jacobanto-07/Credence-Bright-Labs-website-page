@@ -1,0 +1,50 @@
+# Copy to `wrangler.toml` after provisioning resources in your Cloudflare account.
+# Never commit real database IDs or secrets to public repositories.
+# Note: This Worker serves ONLY the Credence Bright Labs corporate website.
+
+name = "credence-bright-labs-api"
+main = "worker/index.ts"
+compatibility_date = "2026-01-15"
+
+# Non-secret environment variables
+[vars]
+ENVIRONMENT = "production"
+# Comma-separated list of exact allowed browser origins (never "*" for auth routes)
+ALLOWED_ORIGINS = "https://YOUR_PAGES_DOMAIN.pages.dev"
+MAX_RESUME_BYTES = "2097152"
+# Set to "true" in production once TURNSTILE_SECRET_KEY is configured via `wrangler secret put`
+TURNSTILE_ENABLED = "true"
+SESSION_TTL_HOURS = "12"
+
+# Optional transactional email settings (inactive by default until configured)
+# EMAIL_ENABLED = "false"
+# EMAIL_PROVIDER = "disabled" # "resend" | "postmark" | "brevo" | "custom_http"
+# EMAIL_FROM_ADDRESS = "no-reply@credencebrightlabs.in"
+# EMAIL_FROM_NAME = "Credence Bright Labs"
+# EMAIL_REPLY_TO = "contact@credencebrightlabs.in"
+# EMAIL_RECIPIENT_RECRUITMENT = "recruitment@credencebrightlabs.in"
+# EMAIL_RECIPIENT_CANDIDATES = "candidates@credencebrightlabs.in"
+# EMAIL_RECIPIENT_TA360 = "ta360@credencebrightlabs.in"
+# EMAIL_RECIPIENT_GENERAL = "contact@credencebrightlabs.in"
+# EMAIL_WEBSITE_URL = "https://credencebrightlabs.in"
+# EMAIL_PUBLIC_CONTACT_EMAIL = "Business Email — to be configured"
+# EMAIL_PUBLIC_CONTACT_PHONE = "Contact Number — to be configured"
+# EMAIL_PUBLIC_CONTACT_ADDRESS = "Office Address — to be configured"
+# EMAIL_MAX_RETRIES = "3"
+
+# Cloudflare D1 database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "credence-bright-labs-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Cloudflare R2 bucket binding (MUST remain private — do NOT enable public access / r2.dev)
+[[r2_buckets]]
+binding = "RESUMES_BUCKET"
+bucket_name = "credence-bright-labs-resumes-private"
+
+# Required Secrets — configure via CLI, NEVER in this file:
+#   wrangler secret put TURNSTILE_SECRET_KEY
+#   wrangler secret put ADMIN_BOOTSTRAP_SECRET
+#   wrangler secret put EMAIL_PROVIDER_API_KEY   # only when enabling transactional email

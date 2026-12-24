@@ -1,0 +1,504 @@
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  ChevronRight,
+  Clock,
+  Code2,
+  Compass,
+  Cpu,
+  GraduationCap,
+  Search,
+  Target,
+  TrendingUp,
+  UserCheck,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import {
+  HIRING_PROCESS_STEPS,
+  IT_CAPABILITIES,
+  NON_IT_CAPABILITIES,
+  RECRUITMENT_SERVICE_CARDS,
+  SERVICE_CLIENT_SEGMENTS,
+  SERVICES_PAGE_CONTENT,
+  type ServiceIconKey,
+} from '../data/servicesPageData';
+import { SITE_IMAGES } from '../data/siteContent';
+import { SafeImage } from '../components/SafeImage';
+
+const SERVICE_ICON_MAP: Record<ServiceIconKey, LucideIcon> = {
+  code: Code2,
+  briefcase: Briefcase,
+  'user-check': UserCheck,
+  clock: Clock,
+  search: Search,
+  award: Award,
+  users: Users,
+  'graduation-cap': GraduationCap,
+  'trending-up': TrendingUp,
+  target: Target,
+  cpu: Cpu,
+  compass: Compass,
+};
+
+interface ServicesPageProps {
+  onNavigateHome: (sectionId?: string) => void;
+  onNavigateIndustries: () => void;
+  onNavigateContact: () => void;
+  onHireClick: (vertical?: string, industry?: string) => void;
+}
+
+export function ServicesPage({
+  onNavigateHome,
+  onNavigateIndustries,
+  onNavigateContact,
+  onHireClick,
+}: ServicesPageProps) {
+  return (
+    <div className="pt-[72px]">
+      {/* 1. Hero Section */}
+      <section className="relative overflow-hidden bg-navy-950 text-white py-20 sm:py-24 lg:py-28">
+        <div className="absolute inset-0">
+          <SafeImage
+            src={SITE_IMAGES.servicesHero}
+            alt="Executive recruitment advisors collaborating in a glass-walled corporate boardroom at dusk"
+            loading="eager"
+            fallbackLabel="Recruitment & Talent Acquisition Services"
+            className="h-full w-full object-cover object-center opacity-45"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/90 to-navy-950/55"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-navy-950 via-transparent to-navy-950/55"
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 text-xs text-slate-300 mb-8"
+          >
+            <button
+              type="button"
+              onClick={() => onNavigateHome('home')}
+              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Home
+            </button>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <span className="text-blue-300 font-medium whitespace-nowrap">
+              Recruitment Services
+            </span>
+          </nav>
+
+          <div className="max-w-3xl">
+            <p className="text-[13px] font-medium tracking-wide text-blue-300/95">
+              {SERVICES_PAGE_CONTENT.heading}
+            </p>
+            <h1 className="mt-4 font-display headline-balance text-[clamp(2.25rem,4.5vw,3.75rem)] font-bold leading-[1.09] tracking-[-0.025em] text-white">
+              {SERVICES_PAGE_CONTENT.heroHeadline}
+            </h1>
+            <p className="mt-6 max-w-2xl text-base sm:text-[17px] leading-[1.7] text-slate-200/95">
+              {SERVICES_PAGE_CONTENT.heroDescription}
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() =>
+                  onHireClick('Recruitment & Talent Acquisition Consulting')
+                }
+                className="group inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+              >
+                Hire Talent
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onNavigateContact}
+                className="inline-flex items-center justify-center rounded-md border border-white/30 bg-navy-950/40 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 backdrop-blur-xs transition-colors duration-150 hover:bg-white/10 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+              >
+                Talk to Our Recruitment Team
+              </button>
+            </div>
+          </div>
+
+          {/* Quiet internal jump anchors */}
+          <div className="mt-14 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-8 gap-y-3 text-[13px] font-medium text-slate-300">
+            {[
+              { id: 'services-catalog', label: '12 Recruitment Services' },
+              { id: 'it-recruitment', label: 'IT Recruitment' },
+              { id: 'non-it-recruitment', label: 'Non-IT Recruitment' },
+              { id: 'hiring-approach', label: 'Our Hiring Approach' },
+              { id: 'who-we-work-with', label: 'Who We Work With' },
+            ].map((anchor) => (
+              <button
+                key={anchor.id}
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById(anchor.id)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className="rounded-sm hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400"
+              >
+                {anchor.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Our Recruitment Services — 12 Cards */}
+      <section
+        id="services-catalog"
+        className="scroll-mt-[72px] bg-surface-50 py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+      >
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-slate-200">
+            <div className="max-w-2xl">
+              <p className="text-[13px] font-medium text-electric-600">
+                Our Recruitment Services
+              </p>
+              <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+                End-to-End Hiring Capabilities Across Functions
+              </h2>
+            </div>
+            <p className="text-sm text-ink-600 max-w-sm">
+              12 structured service lines covering specialist mandates, executive
+              appointments, and workforce expansion.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+            {RECRUITMENT_SERVICE_CARDS.map((service) => {
+              const Icon = SERVICE_ICON_MAP[service.icon];
+              return (
+                <article
+                  key={service.id}
+                  className="group flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 sm:p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-electric-600/35 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white transition-colors duration-200 group-hover:bg-electric-600">
+                        <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                      </div>
+                      <span className="font-display text-xs font-semibold text-ink-500 tabular-nums pt-1">
+                        {service.number}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 font-display text-lg font-semibold text-navy-900 leading-snug">
+                      {service.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-[1.65] text-ink-600">
+                      {service.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onHireClick('Recruitment & Talent Acquisition Consulting')
+                      }
+                      className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-navy-900 transition-colors group-hover:text-electric-600 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600 rounded-sm"
+                    >
+                      Discuss this service
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. IT Recruitment Capabilities (Deep Navy Band) */}
+      <section
+        id="it-recruitment"
+        className="scroll-mt-[72px] relative overflow-hidden bg-navy-950 text-white py-20 sm:py-24 lg:py-28"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-36 left-0 h-[460px] w-[460px] rounded-full bg-electric-600/12 blur-3xl"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+            <div className="lg:col-span-6 flex">
+              <div className="relative w-full overflow-hidden rounded-xl border border-white/12 bg-navy-900 min-h-[320px] lg:min-h-full">
+                <SafeImage
+                  src={SITE_IMAGES.servicesIt}
+                  alt="Software engineers and cloud architects collaborating inside a glass-enclosed technology studio"
+                  fallbackLabel="IT Recruitment Capabilities"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex flex-col justify-between">
+              <div>
+                <p className="text-[13px] font-medium text-blue-300/95">
+                  Technology Practice
+                </p>
+                <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-white">
+                  {SERVICES_PAGE_CONTENT.itHeadline}
+                </h2>
+                <p className="mt-4 max-w-xl text-base leading-[1.68] text-slate-300">
+                  {SERVICES_PAGE_CONTENT.itDescription}
+                </p>
+
+                <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 border-t border-white/12">
+                  {IT_CAPABILITIES.map((domain) => (
+                    <div
+                      key={domain.number}
+                      className="flex items-baseline gap-3.5 py-4 sm:pr-6 border-b border-white/12"
+                    >
+                      <span className="font-display text-xs font-semibold text-blue-300 tabular-nums shrink-0">
+                        {domain.number}.
+                      </span>
+                      <span className="text-[15px] font-medium text-white leading-snug">
+                        {domain.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-9 flex flex-wrap items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onHireClick(
+                      'Recruitment & Talent Acquisition Consulting',
+                      'Information Technology & Software'
+                    )
+                  }
+                  className="inline-flex items-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 cursor-pointer"
+                >
+                  Hire IT Talent
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Non-IT Recruitment Capabilities (Crisp White Band) */}
+      <section
+        id="non-it-recruitment"
+        className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+      >
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-between order-2 lg:order-1">
+              <div>
+                <p className="text-[13px] font-medium text-electric-600">
+                  Core &amp; Corporate Functions
+                </p>
+                <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+                  {SERVICES_PAGE_CONTENT.nonItHeadline}
+                </h2>
+                <p className="mt-4 max-w-xl text-base leading-[1.68] text-ink-600">
+                  {SERVICES_PAGE_CONTENT.nonItDescription}
+                </p>
+
+                <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 border-t border-slate-200">
+                  {NON_IT_CAPABILITIES.map((domain) => (
+                    <div
+                      key={domain.number}
+                      className="flex items-baseline gap-3.5 py-4 sm:pr-6 border-b border-slate-200"
+                    >
+                      <span className="font-display text-xs font-semibold text-electric-600 tabular-nums shrink-0">
+                        {domain.number}.
+                      </span>
+                      <span className="text-[15px] font-medium text-navy-900 leading-snug">
+                        {domain.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-9 flex flex-wrap items-center gap-6">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onHireClick('Recruitment & Talent Acquisition Consulting')
+                  }
+                  className="inline-flex items-center gap-2 rounded-md bg-navy-900 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-navy-800 cursor-pointer"
+                >
+                  Hire Non-IT Talent
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onNavigateIndustries}
+                  className="text-sm font-semibold text-navy-900 underline underline-offset-4 decoration-slate-300 hover:text-electric-600 hover:decoration-electric-600 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Explore Industries We Serve
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex order-1 lg:order-2">
+              <div className="relative w-full overflow-hidden rounded-xl bg-surface-100 min-h-[320px] lg:min-h-full">
+                <SafeImage
+                  src={SITE_IMAGES.servicesNonIt}
+                  alt="Business leaders across finance, HR, operations, and strategy meeting in a bright glass boardroom"
+                  fallbackLabel="Non-IT Recruitment Capabilities"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Our Hiring Approach — 6-Step Process */}
+      <section
+        id="hiring-approach"
+        className="scroll-mt-[72px] bg-surface-50 py-20 sm:py-24 lg:py-28 border-b border-slate-200/80"
+      >
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+          <div className="max-w-2xl pb-12 border-b border-slate-200">
+            <p className="text-[13px] font-medium text-electric-600">
+              How We Deliver
+            </p>
+            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+              {SERVICES_PAGE_CONTENT.processHeadline}
+            </h2>
+            <p className="mt-4 text-base leading-[1.7] text-ink-600">
+              {SERVICES_PAGE_CONTENT.processDescription}
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+            {HIRING_PROCESS_STEPS.map((step) => (
+              <div
+                key={step.stepNumber}
+                className="flex flex-col pt-6 border-t border-navy-900/20"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-display text-2xl font-bold text-electric-600 tabular-nums">
+                    {step.stepNumber}
+                  </span>
+                  <span className="text-xs font-medium text-ink-500">
+                    {step.stepLabel}
+                  </span>
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold text-navy-900 leading-snug">
+                  {step.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-[1.68] text-ink-600">
+                  {step.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Who We Work With */}
+      <section
+        id="who-we-work-with"
+        className="scroll-mt-[72px] bg-white py-20 sm:py-24 lg:py-28"
+      >
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+          <div className="max-w-2xl pb-12 border-b border-slate-200">
+            <p className="text-[13px] font-medium text-electric-600">
+              Organisational Fit
+            </p>
+            <h2 className="mt-3 font-display headline-balance text-[clamp(1.9rem,3.2vw,2.65rem)] font-bold leading-[1.15] tracking-[-0.02em] text-navy-900">
+              {SERVICES_PAGE_CONTENT.whoHeadline}
+            </h2>
+            <p className="mt-4 text-base leading-[1.7] text-ink-600">
+              {SERVICES_PAGE_CONTENT.whoDescription}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 border-b border-slate-200">
+            {SERVICE_CLIENT_SEGMENTS.map((segment) => (
+              <div
+                key={segment.number}
+                className="py-10 lg:px-8 lg:first:pl-0 lg:last:pr-0 flex flex-col"
+              >
+                <span className="font-display text-sm font-bold text-electric-600 tabular-nums">
+                  {segment.number}.
+                </span>
+                <h3 className="mt-3 font-display text-xl font-semibold text-navy-900 tracking-[-0.015em]">
+                  {segment.title}
+                </h3>
+                <p className="mt-3 text-sm leading-[1.7] text-ink-600">
+                  {segment.description}
+                </p>
+                <ul className="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-sm text-navy-900/90">
+                  {segment.highlights.map((item) => (
+                    <li key={item} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Closing CTA */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-[#0e2d6e] py-20 sm:py-24 lg:py-28 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 right-0 h-96 w-96 rounded-full bg-electric-500/18 blur-3xl"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10">
+          <div className="max-w-3xl">
+            <p className="text-[13px] font-medium text-blue-300/95">
+              Start Your Search
+            </p>
+            <h2 className="mt-4 font-display headline-balance text-[clamp(2rem,3.8vw,3.25rem)] font-bold leading-[1.1] tracking-[-0.025em] text-white">
+              {SERVICES_PAGE_CONTENT.closingHeadline}
+            </h2>
+            <p className="mt-5 max-w-xl text-base sm:text-[17px] leading-[1.68] text-slate-200/95">
+              {SERVICES_PAGE_CONTENT.closingDescription}
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-6">
+              <button
+                type="button"
+                onClick={() =>
+                  onHireClick('Recruitment & Talent Acquisition Consulting')
+                }
+                className="group inline-flex items-center justify-center gap-2 rounded-md bg-electric-600 px-7 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+              >
+                {SERVICES_PAGE_CONTENT.closingCta}
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateHome('home')}
+                className="text-sm font-medium text-slate-200 underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-white transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Back to Homepage
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

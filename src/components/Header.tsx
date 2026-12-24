@@ -1,0 +1,181 @@
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { BrandMark } from './BrandMark';
+import { NAV_ITEMS } from '../data/siteContent';
+
+interface HeaderProps {
+  activeSection: string;
+  onNavigate: (id: string) => void;
+  onHireClick: () => void;
+}
+
+export function Header({ activeSection, onNavigate, onHireClick }: HeaderProps) {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
+  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    onNavigate(id);
+  };
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 inset-x-0 z-50 h-[72px] transition-colors duration-200 ${
+          scrolled || mobileMenuOpen
+            ? 'bg-navy-950/95 backdrop-blur-md border-b border-white/10'
+            : 'bg-navy-950/75 backdrop-blur-sm border-b border-white/5'
+        }`}
+      >
+        <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 xl:gap-8 px-5 sm:px-6 xl:px-10">
+          {/* Zone 1: Brand wordmark */}
+          <a
+            href="#home"
+            onClick={(e) => handleNavClick(e, 'home')}
+            className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm"
+            aria-label="Credence Bright Labs home"
+          >
+            <BrandMark tone="light" />
+          </a>
+
+          {/* Zone 2: Single-line navigation links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-3.5 xl:gap-7"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={
+                    item.id === 'about'
+                      ? '#/about'
+                      : item.id === 'industries'
+                        ? '#/industries'
+                        : item.id === 'recruitment-services'
+                          ? '#/services'
+                          : item.id === 'our-technology'
+                            ? '#/ta360'
+                            : item.id === 'contact'
+                              ? '#/contact'
+                              : item.href
+                  }
+                  onClick={(e) => handleNavClick(e, item.id)}
+                  className={`relative py-1 text-[12.5px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm ${
+                    isActive
+                      ? 'text-white'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-electric-400 transition-opacity duration-150 ${
+                      isActive ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Single primary action */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onHireClick}
+              className="hidden sm:inline-flex items-center justify-center rounded-md bg-electric-600 px-4 xl:px-5 py-2.5 text-[12.5px] xl:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+            >
+              Hire Talent
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-md text-white hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile navigation drawer */}
+      {mobileMenuOpen && (
+        <div
+          id="mobile-navigation"
+          className="fixed inset-0 top-[72px] z-40 lg:hidden bg-navy-950/98 backdrop-blur-md overflow-y-auto"
+        >
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col px-6 py-8 max-w-md mx-auto"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={
+                    item.id === 'about'
+                      ? '#/about'
+                      : item.id === 'industries'
+                        ? '#/industries'
+                        : item.id === 'recruitment-services'
+                          ? '#/services'
+                          : item.id === 'our-technology'
+                            ? '#/ta360'
+                            : item.id === 'contact'
+                              ? '#/contact'
+                              : item.href
+                  }
+                  onClick={(e) => handleNavClick(e, item.id)}
+                  className={`py-4 border-b border-white/10 text-base font-medium transition-colors ${
+                    isActive ? 'text-electric-400' : 'text-slate-100 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onHireClick();
+              }}
+              className="mt-8 inline-flex w-full items-center justify-center rounded-md bg-electric-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-electric-500 cursor-pointer"
+            >
+              Hire Talent
+            </button>
+          </nav>
+        </div>
+      )}
+    </>
+  );
+}
