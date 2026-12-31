@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ExternalLink, Menu, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { NAV_ITEMS } from '../data/siteContent';
 
@@ -79,9 +79,24 @@ export function Header({ activeSection, onNavigate, onPrefetch }: HeaderProps) {
           {/* Zone 2: Single-line navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-5 xl:gap-7"
+            className="hidden lg:flex items-center gap-4 xl:gap-6"
           >
             {NAV_ITEMS.map((item) => {
+              const isExternal = item.href.startsWith('http');
+              if (isExternal) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group relative inline-flex items-center gap-1.5 py-1.5 text-[13px] xl:text-sm font-medium text-slate-300 hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm"
+                  >
+                    <span>{item.label}</span>
+                    <ExternalLink className="h-3 w-3 text-electric-400 opacity-90 transition-transform group-hover:scale-110" aria-hidden="true" />
+                  </a>
+                );
+              }
               const isActive = activeSection === item.id;
               return (
                 <a
@@ -138,6 +153,24 @@ export function Header({ activeSection, onNavigate, onPrefetch }: HeaderProps) {
               ...NAV_ITEMS,
               { label: 'Careers & Job Opportunities', href: '#/careers', id: 'careers' },
             ].map((item) => {
+              const isExternal = item.href.startsWith('http');
+              if (isExternal) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between min-h-[48px] py-3 border-b border-white/10 text-base font-medium text-slate-100 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 rounded-sm"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>{item.label}</span>
+                      <ExternalLink className="h-3.5 w-3.5 text-electric-400" />
+                    </span>
+                    <ExternalLink className="h-4 w-4 text-slate-400" />
+                  </a>
+                );
+              }
               const isActive = activeSection === item.id;
               return (
                 <a

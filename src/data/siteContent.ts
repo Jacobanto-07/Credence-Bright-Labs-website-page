@@ -105,6 +105,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Services', href: '#/services', id: 'recruitment-services' },
   { label: 'Industries', href: '#/industries', id: 'industries' },
   { label: 'Credence TA360', href: '#/ta360', id: 'our-technology' },
+  { label: 'AI Resume Builder', href: 'https://resume.credencebrightlabs.in/', id: 'ai-resume-builder' },
   { label: 'Contact Us', href: '#/contact', id: 'contact' },
 ];
 

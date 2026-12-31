@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { SITE_BRAND } from '../data/siteContent';
 import { COMPANY_CONTACT } from '../data/contactPageData';
@@ -69,7 +70,7 @@ export function Footer({ onNavigate }: FooterProps) {
           {/* Employers & Careers */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-sm font-semibold text-white">
-              Opportunities
+              Opportunities &amp; Products
             </h3>
             <ul className="mt-3 space-y-2 text-xs sm:text-sm">
               <li>
@@ -88,6 +89,17 @@ export function Footer({ onNavigate }: FooterProps) {
                   className="inline-block py-0.5 rounded-sm text-slate-400 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
                 >
                   Careers &amp; Job Opportunities
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://resume.credencebrightlabs.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 py-0.5 rounded-sm text-slate-300 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400"
+                >
+                  <span>Credence AI Resume Builder</span>
+                  <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
                 </a>
               </li>
             </ul>

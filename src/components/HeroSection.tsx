@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { SITE_BRAND, SITE_IMAGES } from '../data/siteContent';
 import { SafeImage } from './SafeImage';
 
@@ -43,7 +43,7 @@ export function HeroSection({
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-10 pt-10 pb-10 sm:pt-14 sm:pb-14 lg:pb-18">
         <div className="max-w-2xl">
           <p className="animate-subtle-rise text-[13px] font-medium tracking-wide text-blue-300/95 mb-3 sm:mb-4">
-            Recruitment Consulting · Talent Acquisition · Credence TA360
+            Recruitment Consulting · Talent Acquisition · Credence TA360 · Credence AI Resume Builder
           </p>
 
           <h1 className="animate-subtle-rise font-display headline-balance text-[clamp(2.1rem,4.8vw,4rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
@@ -69,7 +69,7 @@ export function HeroSection({
         </div>
 
         {/* Quiet architectural vertical anchors */}
-        <div className="mt-8 sm:mt-12 lg:mt-14 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-10 max-w-3xl">
+        <div className="mt-8 sm:mt-12 lg:mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-5xl">
           <button
             type="button"
             onMouseEnter={() => onPrefetch?.('recruitment-services')}
@@ -105,6 +105,24 @@ export function HeroSection({
               Centralised job intake, recruiter accountability, and hiring MIS.
             </p>
           </button>
+
+          <a
+            href="https://resume.credencebrightlabs.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group block pt-4 border-t border-white/18 hover:border-electric-400/80 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-400 rounded-sm cursor-pointer"
+          >
+            <span className="text-xs font-medium text-blue-300/90 tabular-nums">
+              03 · AI Platform
+            </span>
+            <p className="mt-1 font-display text-[15px] sm:text-base font-semibold text-white group-hover:text-blue-200 transition-colors flex items-center gap-1.5">
+              <span>Credence AI Resume Builder</span>
+              <ExternalLink className="h-3.5 w-3.5 text-electric-400" aria-hidden="true" />
+            </p>
+            <p className="mt-1 text-xs sm:text-[13px] text-slate-300/90 leading-relaxed">
+              AI resume creation and enhancement platform with ATS optimisation.
+            </p>
+          </a>
         </div>
       </div>
     </section>
