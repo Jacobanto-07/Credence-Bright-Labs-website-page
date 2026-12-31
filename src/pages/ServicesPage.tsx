@@ -7,8 +7,10 @@ import {
   Code2,
   Compass,
   Cpu,
+  ExternalLink,
   GraduationCap,
   Search,
+  Sparkles,
   Target,
   TrendingUp,
   UserCheck,
@@ -249,6 +251,38 @@ export function ServicesPage({
                 })}
               </div>
             </ExpandableSection>
+          </div>
+
+          <div className="mt-8 sm:mt-10 rounded-2xl border border-electric-600/30 bg-gradient-to-br from-white via-surface-50 to-blue-50/40 p-6 sm:p-8 shadow-[0_12px_32px_rgba(24,87,224,0.06)]">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-electric-600 text-white shadow-md">
+                  <Sparkles className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div>
+                  <span className="text-xs font-semibold text-electric-600 uppercase tracking-wider">
+                    Candidate &amp; Professional Platform Solution
+                  </span>
+                  <h3 className="mt-1 font-display text-xl font-bold text-navy-900">
+                    Credence AI Resume Builder
+                  </h3>
+                  <p className="mt-2 text-sm sm:text-base leading-[1.65] text-ink-600 max-w-2xl">
+                    An AI-powered resume creation and enhancement platform with ATS optimisation.
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0">
+                <a
+                  href="https://resume.credencebrightlabs.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-electric-600 px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-electric-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-400 whitespace-nowrap cursor-pointer"
+                >
+                  <span>Build Your Resume</span>
+                  <ExternalLink className="h-4 w-4 opacity-90 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

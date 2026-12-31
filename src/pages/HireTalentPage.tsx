@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   Briefcase,
-  CheckCircle2,
   ChevronRight,
   Mail,
   MapPin,
@@ -224,25 +223,10 @@ export function HireTalentPage({
             <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
               <div className="rounded-2xl border border-slate-200 bg-surface-50 p-6 sm:p-7">
                 <h2 className="font-display text-lg font-bold text-navy-900">
-                  What to Share With Us
+                  Direct Office Contact
                 </h2>
-                <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-600">
-                  {[
-                    'Role titles, open headcount, and required years of experience.',
-                    'Work arrangement (onsite, hybrid, or remote) and job location.',
-                    'Preferred hiring timeline and key domain skills.',
-                  ].map((point) => (
-                    <li key={point} className="flex items-start gap-2.5">
-                      <CheckCircle2
-                        className="h-4 w-4 text-electric-600 shrink-0 mt-1"
-                        aria-hidden="true"
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
 
-                <div className="mt-6 pt-5 border-t border-slate-200 space-y-2.5 text-sm">
+                <div className="mt-4 space-y-2.5 text-sm">
                   <p className="flex items-center gap-2 text-navy-900 font-medium">
                     <Phone className="h-4 w-4 text-electric-600 shrink-0" aria-hidden="true" />
                     <a href={COMPANY_CONTACT.phoneHref} className="hover:underline tabular-nums">
